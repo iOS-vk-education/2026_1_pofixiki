@@ -59,10 +59,10 @@ struct LessonCard: View {
 
     private var timeColumn: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(lesson.start, format: .dateTime.hour().minute())
+            Text(TextFormatting.time(lesson.start))
                 .font(.subheadline)
                 .foregroundStyle(isNow ? Color.accentColor : Color.primary)
-            Text(lesson.end, format: .dateTime.hour().minute())
+            Text(TextFormatting.time(lesson.end))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

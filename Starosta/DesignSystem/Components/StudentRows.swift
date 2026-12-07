@@ -56,6 +56,8 @@ struct AttendanceMarkRow: View {
 /// Заявка на вступление: «Принять» и серый крестик «Отклонить».
 struct JoinRequestRow: View {
     let request: JoinRequest
+    /// «Сейчас» — чтобы правильно написать «сегодня» или «вчера».
+    let now: Date
     let onAccept: () -> Void
     let onDecline: () -> Void
 
@@ -65,7 +67,7 @@ struct JoinRequestRow: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(request.student.shortName)
                     .font(.body)
-                Text("Заявка \(dayAndTime(request.createdAt))")
+                Text("Заявка \(TextFormatting.dayAndTime(request.createdAt, now: now))")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -88,18 +90,6 @@ struct JoinRequestRow: View {
         // Чтобы в List нажимались кнопки, а не вся строка.
         .buttonStyle(.borderless)
     }
-
-    /// «сегодня в 09:40», «вчера в 21:15» или «5 декабря в 10:00».
-    private func dayAndTime(_ date: Date) -> String {
-        let time = date.formatted(date: .omitted, time: .shortened)
-        if Calendar.current.isDateInToday(date) {
-            return "сегодня в \(time)"
-        }
-        if Calendar.current.isDateInYesterday(date) {
-            return "вчера в \(time)"
-        }
-        return "\(date.formatted(.dateTime.day().month(.wide))) в \(time)"
-    }
 }
 
 #Preview {
@@ -113,7 +103,7 @@ struct JoinRequestRow: View {
         }
         StudentRow(student: MockData.students[12], subtitle: "Пропусков: 6")
         AttendanceMarkRow(student: student, isPresent: $isPresent)
-        JoinRequestRow(request: MockData.joinRequests[0], onAccept: {}, onDecline: {})
+        JoinRequestRow(request: MockData.joinRequests[0], now: MockData.now, onAccept: {}, onDecline: {})
     }
     .listStyle(.insetGrouped)
 }

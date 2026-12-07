@@ -23,7 +23,7 @@ struct Lesson: Identifiable, Hashable {
 
     /// «10:50–12:25»
     var timeRange: String {
-        "\(start.formatted(date: .omitted, time: .shortened))–\(end.formatted(date: .omitted, time: .shortened))"
+        "\(TextFormatting.time(start))–\(TextFormatting.time(end))"
     }
 }
 

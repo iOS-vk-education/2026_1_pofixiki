@@ -4,7 +4,7 @@
 //
 //  Экран 07 «Расписание» (Figma 118:28).
 //  Лента дней недели, баннер дня рождения и пары выбранного дня.
-//  Шит пары (экран 08) добавим следующим шагом.
+//  Нажатие на карточку открывает шит пары (экран 08).
 //
 
 import SwiftUI
@@ -21,6 +21,8 @@ struct ScheduleView: View {
     @State private var lessonsWithNotes: Set<String> = []
     /// У кого из группы сегодня день рождения.
     @State private var birthdayStudents: [Student] = []
+    /// Пара, у которой открыт шит. nil — шит закрыт.
+    @State private var openedLesson: Lesson?
     /// Выбранный в ленте день (начало суток).
     @State private var selectedDay: Date = Calendar.current.startOfDay(for: MockData.now)
 
@@ -62,6 +64,12 @@ struct ScheduleView: View {
                 }
             }
         }
+        // Шит пары (экран 08): открывается, когда openedLesson становится не nil.
+        .sheet(item: $openedLesson) { lesson in
+            LessonSheetView(lesson: lesson, status: statuses[lesson.id])
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
         .task {
             await loadWeek()
         }
@@ -75,7 +83,7 @@ struct ScheduleView: View {
                 Text(sectionTitle)
                     .font(.headline)
                 Spacer()
-                Text(lessonsCountText(selectedLessons.count))
+                Text(TextFormatting.lessonsCount(selectedLessons.count))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -89,12 +97,17 @@ struct ScheduleView: View {
             } else {
                 VStack(spacing: Spacing.m) {
                     ForEach(selectedLessons) { lesson in
-                        LessonCard(
-                            lesson: lesson,
-                            status: statuses[lesson.id],
-                            hasNote: lessonsWithNotes.contains(lesson.id),
-                            isNow: lesson.isNow(at: session.now)
-                        )
+                        Button {
+                            openedLesson = lesson
+                        } label: {
+                            LessonCard(
+                                lesson: lesson,
+                                status: statuses[lesson.id],
+                                hasNote: lessonsWithNotes.contains(lesson.id),
+                                isNow: lesson.isNow(at: session.now)
+                            )
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -128,16 +141,6 @@ struct ScheduleView: View {
             counts[day, default: 0] += 1
         }
         return counts
-    }
-
-    /// «1 пара», «3 пары», «5 пар».
-    private func lessonsCountText(_ count: Int) -> String {
-        let lastTwo = count % 100
-        let last = count % 10
-        if lastTwo >= 11 && lastTwo <= 14 { return "\(count) пар" }
-        if last == 1 { return "\(count) пара" }
-        if last >= 2 && last <= 4 { return "\(count) пары" }
-        return "\(count) пар"
     }
 
     // MARK: - Загрузка
