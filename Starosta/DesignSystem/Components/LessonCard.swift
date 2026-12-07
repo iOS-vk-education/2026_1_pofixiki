@@ -50,7 +50,7 @@ struct LessonCard: View {
         .overlay {
             if isNow {
                 RoundedRectangle(cornerRadius: Radius.lg)
-                    .stroke(Color.accentColor, lineWidth: 2)
+                    .strokeBorder(Color.accentColor, lineWidth: 2)
             }
         }
         // VoiceOver читает карточку целиком, а не каждый текст по отдельности.
@@ -58,7 +58,7 @@ struct LessonCard: View {
     }
 
     private var timeColumn: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(lesson.start, format: .dateTime.hour().minute())
                 .font(.subheadline)
                 .foregroundStyle(isNow ? Color.accentColor : Color.primary)

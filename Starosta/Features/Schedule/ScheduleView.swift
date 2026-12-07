@@ -20,19 +20,29 @@ struct ScheduleView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                Text("Пары на сегодня")
-                    .font(.headline)
-                ForEach(lessons) { lesson in
-                    LessonCard(
-                        lesson: lesson,
-                        status: statuses[lesson.id],
-                        hasNote: lessonsWithNotes.contains(lesson.id),
-                        isNow: lesson.isNow(at: session.now)
-                    )
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                HStack {
+                    Text("Пары на сегодня")
+                        .font(.headline)
+                    Spacer()
+                    Text(lessonsCountText(lessons.count))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                VStack(spacing: Spacing.m) {
+                    ForEach(lessons) { lesson in
+                        LessonCard(
+                            lesson: lesson,
+                            status: statuses[lesson.id],
+                            hasNote: lessonsWithNotes.contains(lesson.id),
+                            isNow: lesson.isNow(at: session.now)
+                        )
+                    }
                 }
             }
-            .padding(Spacing.l)
+            .padding(.horizontal, Spacing.l)
+            .padding(.top, Spacing.l)
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Расписание")
@@ -40,6 +50,16 @@ struct ScheduleView: View {
         .task {
             await loadLessons()
         }
+    }
+
+    /// «1 пара», «3 пары», «5 пар».
+    private func lessonsCountText(_ count: Int) -> String {
+        let lastTwo = count % 100
+        let last = count % 10
+        if lastTwo >= 11 && lastTwo <= 14 { return "\(count) пар" }
+        if last == 1 { return "\(count) пара" }
+        if last >= 2 && last <= 4 { return "\(count) пары" }
+        return "\(count) пар"
     }
 
     private func loadLessons() async {

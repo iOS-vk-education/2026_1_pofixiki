@@ -15,7 +15,6 @@ struct AttendanceStatusView: View {
 
     var body: some View {
         symbol
-            .font(.footnote.weight(.bold))
             .foregroundStyle(status.color)
             .frame(width: 28, height: 28)
             .background(status.color.opacity(0.15), in: Circle())
@@ -26,10 +25,11 @@ struct AttendanceStatusView: View {
     @ViewBuilder
     private var symbol: some View {
         switch status {
-        case .present: Image(systemName: "checkmark")
-        case .absent: Text("Н")
-        case .appealed: Text("?")
-        case .notMarked: Image(systemName: "minus")
+        // Буквы — как в макете, .headline (17, полужирный); значки чуть меньше, чтобы не вылезали из круга.
+        case .present: Image(systemName: "checkmark").font(.subheadline.weight(.semibold))
+        case .absent: Text("Н").font(.headline)
+        case .appealed: Text("?").font(.headline)
+        case .notMarked: Image(systemName: "minus").font(.subheadline.weight(.semibold))
         }
     }
 }
