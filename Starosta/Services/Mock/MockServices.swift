@@ -36,6 +36,7 @@ final class MockGroupService: GroupService {
 final class MockAttendanceService: AttendanceService {
     // Храним отметки в памяти, чтобы сохранение работало, пока приложение открыто.
     private var storedRecords: [Attendance] = MockData.attendance
+    private var storedAppeals: [Appeal] = MockData.appeals
 
     func records(lessonID: String) async throws -> [Attendance] {
         storedRecords.filter { $0.lessonID == lessonID }
@@ -56,6 +57,23 @@ final class MockAttendanceService: AttendanceService {
     }
 
     func appeals(groupID: String) async throws -> [Appeal] {
-        MockData.appeals
+        storedAppeals
+    }
+
+    func submitAppeal(lessonID: String, studentID: String, comment: String, at date: Date) async throws {
+        let appeal = Appeal(
+            id: UUID().uuidString,
+            lessonID: lessonID,
+            studentID: studentID,
+            comment: comment,
+            createdAt: date,
+            status: .pending
+        )
+        storedAppeals.append(appeal)
+
+        // Меняем статус отметки студента на «Обжалована».
+        if let index = storedRecords.firstIndex(where: { $0.lessonID == lessonID && $0.studentID == studentID }) {
+            storedRecords[index].status = .appealed
+        }
     }
 }

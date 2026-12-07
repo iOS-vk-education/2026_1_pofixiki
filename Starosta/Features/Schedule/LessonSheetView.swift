@@ -13,6 +13,8 @@ struct LessonSheetView: View {
     let lesson: Lesson
     /// Статус текущего пользователя на паре. nil — пара ещё не прошла.
     let status: AttendanceStatus?
+    /// Вызывается, когда статус поменялся (например, после жалобы), чтобы обновить расписание.
+    var onStatusChanged: (AttendanceStatus) -> Void = { _ in }
 
     @Environment(\.services) private var services
     @Environment(AppSession.self) private var session
@@ -20,6 +22,10 @@ struct LessonSheetView: View {
 
     @State private var note: Note?
     @State private var markedAt: Date?
+    /// Статус, который показываем. Сначала берём из `status`, после жалобы меняем на «Обжалована».
+    @State private var shownStatus: AttendanceStatus?
+    /// Открыт ли экран 09 «Обжалование».
+    @State private var isAppealing = false
 
     var body: some View {
         ScrollView {
@@ -29,8 +35,8 @@ struct LessonSheetView: View {
                 if let note {
                     noteSection(note)
                 }
-                if let status {
-                    attendanceSection(status)
+                if let shownStatus {
+                    attendanceSection(shownStatus)
                 }
             }
             .padding(.horizontal, Spacing.l)
@@ -39,7 +45,14 @@ struct LessonSheetView: View {
             .padding(.bottom, Spacing.l)
         }
         .background(Color(.systemGroupedBackground))
+        .sheet(isPresented: $isAppealing) {
+            AppealView(lesson: lesson) {
+                shownStatus = .appealed
+                onStatusChanged(.appealed)
+            }
+        }
         .task {
+            shownStatus = status
             await load()
         }
     }
@@ -135,7 +148,7 @@ struct LessonSheetView: View {
                 // Обжаловать можно только отметку «Не был» (спека, раздел 10).
                 if status == .absent {
                     Button {
-                        // Тут откроется экран 09 «Обжалование».
+                        isAppealing = true
                     } label: {
                         Text("Обжаловать отметку")
                             .frame(maxWidth: .infinity)

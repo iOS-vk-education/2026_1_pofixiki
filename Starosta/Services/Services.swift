@@ -30,6 +30,8 @@ protocol AttendanceService {
     /// Сколько пар студент пропустил за семестр.
     func absenceCount(studentID: String) async throws -> Int
     func appeals(groupID: String) async throws -> [Appeal]
+    /// Студент обжалует отметку «Не был»: создаётся жалоба, статус становится «Обжалована».
+    func submitAppeal(lessonID: String, studentID: String, comment: String, at date: Date) async throws
 }
 
 /// Набор сервисов, который приложение передаёт экранам через Environment.

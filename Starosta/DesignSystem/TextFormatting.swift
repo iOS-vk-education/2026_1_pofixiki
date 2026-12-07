@@ -34,6 +34,12 @@ enum TextFormatting {
         return text.prefix(1).uppercased() + text.dropFirst()
     }
 
+    /// «Пн, 7 декабря».
+    static func shortWeekdayAndDate(_ date: Date) -> String {
+        let text = date.formatted(.dateTime.weekday(.abbreviated).day().month(.wide))
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
     /// «1 пара», «3 пары», «5 пар».
     static func lessonsCount(_ count: Int) -> String {
         let lastTwo = count % 100

@@ -66,7 +66,9 @@ struct ScheduleView: View {
         }
         // Шит пары (экран 08): открывается, когда openedLesson становится не nil.
         .sheet(item: $openedLesson) { lesson in
-            LessonSheetView(lesson: lesson, status: statuses[lesson.id])
+            LessonSheetView(lesson: lesson, status: statuses[lesson.id]) { newStatus in
+                statuses[lesson.id] = newStatus
+            }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
