@@ -21,6 +21,11 @@ struct ScheduleView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.s) {
+                // Подзаголовок первой строкой контента, а не .navigationSubtitle:
+                // системный подзаголовок слишком мелкий и прилипает к заголовку.
+                ScreenSubtitle(text: "Доброе утро, \(session.currentStudent.firstName)")
+                    .padding(.bottom, Spacing.s)  // 8 + 8 = 16 до контента, как в макете
+
                 HStack {
                     Text("Пары на сегодня")
                         .font(.headline)
@@ -42,11 +47,9 @@ struct ScheduleView: View {
                 }
             }
             .padding(.horizontal, Spacing.l)
-            .padding(.top, Spacing.l)
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Расписание")
-        .navigationSubtitle("Доброе утро, \(session.currentStudent.firstName)")
         .task {
             await loadLessons()
         }

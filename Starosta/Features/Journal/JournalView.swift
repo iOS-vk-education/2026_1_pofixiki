@@ -20,7 +20,10 @@ struct JournalView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.xl) {
+            VStack(alignment: .leading, spacing: Spacing.xl) {
+                ScreenSubtitle(text: "Группа \(session.group.name)")
+                    .padding(.bottom, -Spacing.s)  // 24 − 8 = 16 до контента, как в макете
+
                 if let currentLesson {
                     CurrentLessonCard(
                         lesson: currentLesson,
@@ -35,11 +38,10 @@ struct JournalView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .padding(Spacing.l)
+            .padding(.horizontal, Spacing.l)
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Журнал")
-        .navigationSubtitle("Группа \(session.group.name)")
         .navigationDestination(isPresented: $isMarking) {
             if let currentLesson {
                 AttendanceMarkingView(lesson: currentLesson)
