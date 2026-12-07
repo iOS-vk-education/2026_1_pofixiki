@@ -95,10 +95,10 @@
 				};
 			};
 			buildConfigurationList = AF7CDD8730B58F990054E6A2 /* Build configuration list for PBXProject "Starosta" */;
-			developmentRegion = en;
+			developmentRegion = ru;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
+				ru,
 				Base,
 			);
 			mainGroup = AF7CDD8330B58F990054E6A2;
