@@ -45,10 +45,11 @@ struct AttendanceMarkRow: View {
                 StudentRow(student: student)
                 AttendanceMark(isPresent: isPresent)
             }
-            // Без этого на Button всё содержимое станет синим.
-            .foregroundStyle(.primary)
+            // Нажатие работает по всей строке, а не только по тексту.
             .contentShape(Rectangle())
         }
+        // .plain — чтобы List не красил текст кнопки в синий.
+        .buttonStyle(.plain)
     }
 }
 

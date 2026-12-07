@@ -15,6 +15,8 @@ struct JournalView: View {
     @State private var currentLesson: Lesson?
     @State private var presentCount = 0
     @State private var studentCount = 0
+    /// Открыт ли экран 14 «Отметка на паре».
+    @State private var isMarking = false
 
     var body: some View {
         ScrollView {
@@ -25,7 +27,7 @@ struct JournalView: View {
                         markedCount: presentCount,
                         totalCount: studentCount,
                         onMark: {
-                            // Тут откроется экран 14 «Отметка на паре».
+                            isMarking = true
                         }
                     )
                 } else {
@@ -38,8 +40,19 @@ struct JournalView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Журнал")
         .navigationSubtitle("Группа \(session.group.name)")
+        .navigationDestination(isPresented: $isMarking) {
+            if let currentLesson {
+                AttendanceMarkingView(lesson: currentLesson)
+            }
+        }
         .task {
             await loadCurrentLesson()
+        }
+        .onChange(of: isMarking) {
+            // Вернулись с экрана отметки — обновляем «Отмечено N из 25».
+            if !isMarking {
+                Task { await loadCurrentLesson() }
+            }
         }
     }
 
