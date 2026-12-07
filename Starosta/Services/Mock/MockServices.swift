@@ -1,0 +1,61 @@
+//
+//  MockServices.swift
+//  Starosta
+//
+//  Реализации сервисов на моковых данных: работают без интернета и без Firebase.
+//
+
+import Foundation
+
+final class MockScheduleService: ScheduleService {
+    func lessons(groupID: String, from: Date, to: Date) async throws -> [Lesson] {
+        MockData.lessons
+            .filter { $0.groupID == groupID && $0.start >= from && $0.start < to }
+            .sorted { $0.start < $1.start }
+    }
+
+    func note(lessonID: String) async throws -> Note? {
+        MockData.notes.first { $0.lessonID == lessonID }
+    }
+}
+
+final class MockGroupService: GroupService {
+    func group(id: String) async throws -> StudyGroup {
+        MockData.group
+    }
+
+    func students(groupID: String) async throws -> [Student] {
+        MockData.students.sorted { $0.fullName < $1.fullName }
+    }
+
+    func joinRequests(groupID: String) async throws -> [JoinRequest] {
+        MockData.joinRequests
+    }
+}
+
+final class MockAttendanceService: AttendanceService {
+    // Храним отметки в памяти, чтобы сохранение работало, пока приложение открыто.
+    private var storedRecords: [Attendance] = MockData.attendance
+
+    func records(lessonID: String) async throws -> [Attendance] {
+        storedRecords.filter { $0.lessonID == lessonID }
+    }
+
+    func save(_ records: [Attendance]) async throws {
+        for record in records {
+            // Убираем старую отметку этого студента на этой паре и кладём новую.
+            storedRecords.removeAll {
+                $0.lessonID == record.lessonID && $0.studentID == record.studentID
+            }
+            storedRecords.append(record)
+        }
+    }
+
+    func absenceCount(studentID: String) async throws -> Int {
+        MockData.absenceCounts[studentID] ?? 0
+    }
+
+    func appeals(groupID: String) async throws -> [Appeal] {
+        MockData.appeals
+    }
+}

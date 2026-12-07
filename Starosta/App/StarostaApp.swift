@@ -23,11 +23,15 @@ struct StarostaApp: App {
     // SwiftUI создаёт AppDelegate и передаёт ему колбэки UIKit (нужно для FirebaseApp.configure()).
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
+    @State private var session = AppSession()
+
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                ContentView()
-            }
+            MainTabView()
+                .environment(session)
+                // Единственное место, где выбираем, откуда берутся данные.
+                // Когда появятся сервисы на Firestore, поменяем .mock на .firebase.
+                .environment(\.services, .mock)
         }
     }
 }
