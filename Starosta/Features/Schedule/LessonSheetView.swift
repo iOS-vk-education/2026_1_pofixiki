@@ -33,7 +33,10 @@ struct LessonSheetView: View {
                     attendanceSection(status)
                 }
             }
-            .padding(Spacing.l)
+            .padding(.horizontal, Spacing.l)
+            // Сверху больше: над заголовком висит полоска шита (как в макете, 16 под ней).
+            .padding(.top, Spacing.xl)
+            .padding(.bottom, Spacing.l)
         }
         .background(Color(.systemGroupedBackground))
         .task {
