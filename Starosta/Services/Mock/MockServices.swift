@@ -60,4 +60,14 @@ final class MockAttendanceService: AttendanceService {
     func appeals(groupID: String) async throws -> [Appeal] {
         storedAppeals
     }
+
+    func submitAppeal(lessonID: String, studentID: String, comment: String, at date: Date) async throws {
+        let appeal = Appeal(id: UUID().uuidString, lessonID: lessonID, studentID: studentID,
+                            comment: comment, createdAt: date, status: .pending)
+        storedAppeals.append(appeal)
+
+        if let index = storedRecords.firstIndex(where: { $0.lessonID == lessonID && $0.studentID == studentID }) {
+            storedRecords[index].status = .appealed
+        }
+    }
 }
