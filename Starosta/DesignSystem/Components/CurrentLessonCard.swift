@@ -46,6 +46,7 @@ struct CurrentLessonCard: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .controlSize(.large)
+            .font(.headline)  // в макете текст кнопок — Headline
             .padding(.top, Spacing.l)
         }
         .padding(Spacing.l)

@@ -10,10 +10,21 @@
 import Foundation
 import Observation
 
+/// На каком этапе пользователь. От этого зависит, какой экран показать при запуске.
+enum AppStage {
+    case signedOut           // не вошёл — экран входа (01)
+    case needsGroup          // вошёл, но не в группе — «Добро пожаловать» (02)
+    case waitingForApproval  // отправил заявку и ждёт старосту
+    case ready               // в группе — вкладки приложения
+}
+
 @Observable
 final class AppSession {
+    var stage: AppStage = .signedOut
     var currentStudent: Student = MockData.currentStudent
     var group: StudyGroup = MockData.group
+    /// Чётность текущей недели. Как её считать, ещё не решено (спека, раздел 10).
+    var weekParity: WeekParity = MockData.weekParity
 
     var role: Role {
         get { currentStudent.role }

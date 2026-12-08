@@ -7,6 +7,28 @@
 
 import Foundation
 
+final class MockAuthService: AuthService {
+    /// В моках любой вход — это староста Пётр Иванов: он уже в группе, сразу откроется расписание.
+    func signIn(email: String, password: String) async throws -> Student {
+        MockData.currentStudent
+    }
+
+    /// Новый студент без группы: после регистрации он попадёт на экран «Добро пожаловать».
+    func signUp(lastName: String, firstName: String, middleName: String?,
+                email: String, password: String) async throws -> Student {
+        Student(id: UUID().uuidString, lastName: lastName, firstName: firstName,
+                middleName: middleName, role: .student, birthday: nil)
+    }
+
+    func resetPassword(email: String) async throws {
+        // В моках письмо никуда не уходит.
+    }
+
+    func signOut() async throws {
+        // В моках выходить не из чего.
+    }
+}
+
 final class MockScheduleService: ScheduleService {
     func lessons(groupID: String, from: Date, to: Date) async throws -> [Lesson] {
         MockData.lessons
@@ -34,6 +56,19 @@ final class MockGroupService: GroupService {
 
     func joinRequests(groupID: String) async throws -> [JoinRequest] {
         storedRequests
+    }
+
+    func findGroup(code: String) async throws -> StudyGroup? {
+        // Код сравниваем без учёта регистра: «k7r2m9» тоже найдёт группу.
+        if code.uppercased() == MockData.group.inviteCode {
+            return MockData.group
+        }
+        return nil
+    }
+
+    func sendJoinRequest(groupID: String, student: Student, at date: Date) async throws {
+        let request = JoinRequest(id: UUID().uuidString, groupID: groupID, student: student, createdAt: date)
+        storedRequests.append(request)
     }
 
     func accept(_ request: JoinRequest) async throws {

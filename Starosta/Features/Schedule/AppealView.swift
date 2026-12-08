@@ -55,6 +55,7 @@ struct AppealView: View {
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
+                .font(.headline)  // в макете текст кнопок — Headline
                 .disabled(!canSend)
                 .padding(.horizontal, Spacing.l)
                 .padding(.bottom, Spacing.s)

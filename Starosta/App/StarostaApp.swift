@@ -27,7 +27,7 @@ struct StarostaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            RootView()
                 .environment(session)
                 // Единственное место, где выбираем, откуда берутся данные.
                 // Когда появятся сервисы на Firestore, поменяем .mock на .firebase.

@@ -32,7 +32,7 @@ struct ScheduleView: View {
                 WeekStripView(
                     days: weekDays,
                     today: session.now,
-                    parity: MockData.weekParity,
+                    parity: session.weekParity,
                     lessonCounts: lessonCounts,
                     selectedDay: $selectedDay
                 )

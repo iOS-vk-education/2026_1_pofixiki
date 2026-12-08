@@ -156,6 +156,7 @@ struct LessonSheetView: View {
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
                     .controlSize(.large)
+                    .font(.headline)  // в макете текст кнопок — Headline
                 }
             }
             .padding(.horizontal, Spacing.l)

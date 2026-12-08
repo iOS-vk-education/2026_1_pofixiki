@@ -10,6 +10,17 @@
 
 import SwiftUI
 
+protocol AuthService {
+    /// Вход по почте и паролю. Возвращает студента, который вошёл.
+    func signIn(email: String, password: String) async throws -> Student
+    /// Регистрация. Возвращает нового студента (пока без группы).
+    func signUp(lastName: String, firstName: String, middleName: String?,
+                email: String, password: String) async throws -> Student
+    /// Письмо для сброса пароля.
+    func resetPassword(email: String) async throws
+    func signOut() async throws
+}
+
 protocol ScheduleService {
     /// Пары группы в промежутке [from, to).
     func lessons(groupID: String, from: Date, to: Date) async throws -> [Lesson]
@@ -21,6 +32,10 @@ protocol GroupService {
     /// Студенты группы по алфавиту.
     func students(groupID: String) async throws -> [Student]
     func joinRequests(groupID: String) async throws -> [JoinRequest]
+    /// Группа по коду приглашения. nil — такой группы нет.
+    func findGroup(code: String) async throws -> StudyGroup?
+    /// Студент отправляет заявку на вступление.
+    func sendJoinRequest(groupID: String, student: Student, at date: Date) async throws
     /// Староста принимает заявку: студент попадает в группу, заявка удаляется.
     func accept(_ request: JoinRequest) async throws
     /// Староста отклоняет заявку: она просто удаляется.
@@ -40,12 +55,14 @@ protocol AttendanceService {
 
 /// Набор сервисов, который приложение передаёт экранам через Environment.
 struct AppServices {
+    var auth: AuthService
     var schedule: ScheduleService
     var group: GroupService
     var attendance: AttendanceService
 
     /// Моки с данными из макетов.
     static let mock = AppServices(
+        auth: MockAuthService(),
         schedule: MockScheduleService(),
         group: MockGroupService(),
         attendance: MockAttendanceService()
