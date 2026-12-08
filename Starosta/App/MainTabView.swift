@@ -15,8 +15,7 @@ struct MainTabView: View {
         TabView {
             Tab("Расписание", systemImage: "calendar") {
                 NavigationStack {
-                    // TODO: экран 07 «Расписание».
-                    NotReadyView(title: "Расписание")
+                    ScheduleView()
                 }
             }
 
