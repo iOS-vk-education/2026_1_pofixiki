@@ -8,6 +8,15 @@
 
 import SwiftUI
 
+protocol AuthService {
+    func signIn(email: String, password: String) async throws -> Student
+    /// Новый студент ещё не состоит в группе.
+    func signUp(lastName: String, firstName: String, middleName: String?,
+                email: String, password: String) async throws -> Student
+    func resetPassword(email: String) async throws
+    func signOut() async throws
+}
+
 protocol ScheduleService {
     /// Пары группы с началом в промежутке [from, to).
     func lessons(groupID: String, from: Date, to: Date) async throws -> [Lesson]
@@ -19,6 +28,9 @@ protocol GroupService {
     /// Студенты группы по алфавиту.
     func students(groupID: String) async throws -> [Student]
     func joinRequests(groupID: String) async throws -> [JoinRequest]
+    /// nil — группы с таким кодом нет.
+    func findGroup(code: String) async throws -> StudyGroup?
+    func sendJoinRequest(groupID: String, student: Student, at date: Date) async throws
     /// Студент из заявки добавляется в группу, заявка удаляется.
     func accept(_ request: JoinRequest) async throws
     func decline(_ request: JoinRequest) async throws
@@ -36,11 +48,13 @@ protocol AttendanceService {
 }
 
 struct AppServices {
+    var auth: AuthService
     var schedule: ScheduleService
     var group: GroupService
     var attendance: AttendanceService
 
     static let mock = AppServices(
+        auth: MockAuthService(),
         schedule: MockScheduleService(),
         group: MockGroupService(),
         attendance: MockAttendanceService()
