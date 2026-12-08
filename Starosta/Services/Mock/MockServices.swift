@@ -20,16 +20,29 @@ final class MockScheduleService: ScheduleService {
 }
 
 final class MockGroupService: GroupService {
+    // Храним в памяти, чтобы принятие и отклонение заявок работали, пока приложение открыто.
+    private var storedStudents: [Student] = MockData.students
+    private var storedRequests: [JoinRequest] = MockData.joinRequests
+
     func group(id: String) async throws -> StudyGroup {
         MockData.group
     }
 
     func students(groupID: String) async throws -> [Student] {
-        MockData.students.sorted { $0.fullName < $1.fullName }
+        storedStudents.sorted { $0.fullName < $1.fullName }
     }
 
     func joinRequests(groupID: String) async throws -> [JoinRequest] {
-        MockData.joinRequests
+        storedRequests
+    }
+
+    func accept(_ request: JoinRequest) async throws {
+        storedStudents.append(request.student)
+        storedRequests.removeAll { $0.id == request.id }
+    }
+
+    func decline(_ request: JoinRequest) async throws {
+        storedRequests.removeAll { $0.id == request.id }
     }
 }
 

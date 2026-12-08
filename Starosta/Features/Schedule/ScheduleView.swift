@@ -29,11 +29,6 @@ struct ScheduleView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.xl) {
-                // Подзаголовок первой строкой контента, а не .navigationSubtitle:
-                // системный подзаголовок слишком мелкий и прилипает к заголовку.
-                ScreenSubtitle(text: "Доброе утро, \(session.currentStudent.firstName)")
-                    .padding(.bottom, -Spacing.s)  // 24 − 8 = 16 до ленты, как в макете
-
                 WeekStripView(
                     days: weekDays,
                     today: session.now,
@@ -53,11 +48,17 @@ struct ScheduleView: View {
                 lessonsSection
             }
             .padding(.horizontal, Spacing.l)
+            .padding(.top, Spacing.l)
             .padding(.bottom, Spacing.xl)
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Расписание")
         .toolbar {
+            // Свой подзаголовок под крупным заголовком (iOS 26). Системный .navigationSubtitle
+            // слишком мелкий и сливается с заголовком.
+            ToolbarItem(placement: .largeSubtitle) {
+                ScreenSubtitle(text: "Доброе утро, \(session.currentStudent.firstName)")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Уведомления", systemImage: "bell") {
                     // Тут откроется экран 27 «Уведомления».

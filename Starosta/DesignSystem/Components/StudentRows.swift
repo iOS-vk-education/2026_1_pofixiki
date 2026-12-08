@@ -67,7 +67,7 @@ struct JoinRequestRow: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(request.student.shortName)
                     .font(.body)
-                Text("Заявка \(TextFormatting.dayAndTime(request.createdAt, now: now))")
+                Text(TextFormatting.dayCommaTime(request.createdAt, now: now))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

@@ -21,6 +21,10 @@ protocol GroupService {
     /// Студенты группы по алфавиту.
     func students(groupID: String) async throws -> [Student]
     func joinRequests(groupID: String) async throws -> [JoinRequest]
+    /// Староста принимает заявку: студент попадает в группу, заявка удаляется.
+    func accept(_ request: JoinRequest) async throws
+    /// Староста отклоняет заявку: она просто удаляется.
+    func decline(_ request: JoinRequest) async throws
 }
 
 protocol AttendanceService {

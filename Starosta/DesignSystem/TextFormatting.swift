@@ -28,6 +28,30 @@ enum TextFormatting {
         return "\(date.formatted(.dateTime.day().month(.wide))) в \(timeText)"
     }
 
+    /// «Сегодня, 09:40», «Вчера, 21:15» или «5 декабря, 10:00» — для строки заявки.
+    static func dayCommaTime(_ date: Date, now: Date) -> String {
+        let calendar = Calendar.current
+        let timeText = time(date)
+        if calendar.isDate(date, inSameDayAs: now) {
+            return "Сегодня, \(timeText)"
+        }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+           calendar.isDate(date, inSameDayAs: yesterday) {
+            return "Вчера, \(timeText)"
+        }
+        return "\(date.formatted(.dateTime.day().month(.wide))), \(timeText)"
+    }
+
+    /// «1 новая», «2 новые», «5 новых».
+    static func newCount(_ count: Int) -> String {
+        let lastTwo = count % 100
+        let last = count % 10
+        if lastTwo >= 11 && lastTwo <= 14 { return "\(count) новых" }
+        if last == 1 { return "\(count) новая" }
+        if last >= 2 && last <= 4 { return "\(count) новые" }
+        return "\(count) новых"
+    }
+
     /// «Понедельник, 7 декабря».
     static func weekdayAndDate(_ date: Date) -> String {
         let text = date.formatted(.dateTime.weekday(.wide).day().month(.wide))

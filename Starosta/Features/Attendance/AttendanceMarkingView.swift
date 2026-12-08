@@ -87,6 +87,8 @@ struct AttendanceMarkingView: View {
         }
         // В шапке секции List по умолчанию пишет всё капсом — отключаем.
         .textCase(nil)
+        // List сдвигает шапку внутрь на 16; в макете она начинается от края карточки.
+        .padding(.horizontal, -Spacing.l)
     }
 
     // MARK: - Логика
