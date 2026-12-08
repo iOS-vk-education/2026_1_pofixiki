@@ -22,8 +22,7 @@ struct MainTabView: View {
             if session.role.canManageAttendance {
                 Tab("Журнал", systemImage: "book.fill") {
                     NavigationStack {
-                        // TODO: экран 13 «Журнал».
-                        NotReadyView(title: "Журнал")
+                        JournalView()
                     }
                 }
             }
