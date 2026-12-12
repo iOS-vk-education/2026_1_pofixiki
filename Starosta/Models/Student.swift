@@ -12,6 +12,8 @@ struct Student: Identifiable, Hashable {
     let middleName: String?
     var role: Role
     let birthday: Date?
+    /// nil — студент ещё не вступил в группу.
+    var groupID: String? = nil
 
     /// «Иванов Пётр Сергеевич»
     var fullName: String {
