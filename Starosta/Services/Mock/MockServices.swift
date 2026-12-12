@@ -101,7 +101,9 @@ final class MockAttendanceService: AttendanceService {
         storedAppeals.append(appeal)
 
         if let index = storedRecords.firstIndex(where: { $0.lessonID == lessonID && $0.studentID == studentID }) {
-            storedRecords[index].status = .appealed
+            let old = storedRecords[index]
+            storedRecords[index] = Attendance(id: old.id, lessonID: old.lessonID, studentID: old.studentID,
+                                              status: .appealed, markedAt: old.markedAt)
         }
     }
 }
