@@ -11,21 +11,9 @@ struct RegisterView: View {
     @Environment(\.services) private var services
     @Environment(AppSession.self) private var session
 
-    @State private var lastName = ""
-    @State private var firstName = ""
-    @State private var middleName = ""
-    @State private var email = ""
-    @State private var password = ""
+    @State private var form = SignUpForm()
     @State private var isLoading = false
     @State private var errorText: String?
-
-    private var canSignUp: Bool {
-        !lastName.trimmingCharacters(in: .whitespaces).isEmpty
-            && !firstName.trimmingCharacters(in: .whitespaces).isEmpty
-            && email.contains("@")
-            && password.count >= 8
-            && !isLoading
-    }
 
     var body: some View {
         ScrollView {
@@ -38,13 +26,13 @@ struct RegisterView: View {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     SectionTitle(text: "ФИО")
                     VStack(spacing: 0) {
-                        FieldRow(title: "Фамилия", text: $lastName)
+                        FieldRow(title: "Фамилия", text: $form.lastName)
                             .textContentType(.familyName)
                         RowDivider()
-                        FieldRow(title: "Имя", text: $firstName)
+                        FieldRow(title: "Имя", text: $form.firstName)
                             .textContentType(.givenName)
                         RowDivider()
-                        FieldRow(title: "Отчество", text: $middleName)
+                        FieldRow(title: "Отчество", text: $form.middleName)
                             .textContentType(.middleName)
                     }
                     .cardBackground()
@@ -59,13 +47,13 @@ struct RegisterView: View {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     SectionTitle(text: "Вход")
                     VStack(spacing: 0) {
-                        FieldRow(title: "Почта", text: $email, prompt: "name@mail.ru")
+                        FieldRow(title: "Почта", text: $form.email, prompt: "name@mail.ru")
                             .keyboardType(.emailAddress)
                             .textContentType(.emailAddress)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                         RowDivider()
-                        FieldRow(title: "Пароль", text: $password, prompt: "Не меньше 8 символов", isSecure: true)
+                        FieldRow(title: "Пароль", text: $form.password, prompt: "Не меньше 8 символов", isSecure: true)
                             .textContentType(.newPassword)
                     }
                     .cardBackground()
@@ -77,7 +65,7 @@ struct RegisterView: View {
         .navigationTitle("Регистрация")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            BottomActionButton(title: "Создать аккаунт", isEnabled: canSignUp) {
+            BottomActionButton(title: "Создать аккаунт", isEnabled: form.isValid && !isLoading) {
                 Task { await signUp() }
             }
         }
@@ -93,14 +81,13 @@ struct RegisterView: View {
 
     private func signUp() async {
         isLoading = true
-        let trimmedMiddleName = middleName.trimmingCharacters(in: .whitespaces)
         do {
             session.currentStudent = try await services.auth.signUp(
-                lastName: lastName.trimmingCharacters(in: .whitespaces),
-                firstName: firstName.trimmingCharacters(in: .whitespaces),
-                middleName: trimmedMiddleName.isEmpty ? nil : trimmedMiddleName,
-                email: email,
-                password: password
+                lastName: form.trimmedLastName,
+                firstName: form.trimmedFirstName,
+                middleName: form.trimmedMiddleName,
+                email: form.email,
+                password: form.password
             )
             session.stage = .needsGroup
         } catch {
