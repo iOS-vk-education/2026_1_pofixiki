@@ -18,7 +18,7 @@ struct LoginView: View {
     @State private var isResetSent = false
 
     private var canSignIn: Bool {
-        email.contains("@") && password.count >= 8 && !isLoading
+        AuthRules.isValidEmail(email) && AuthRules.isValidPassword(password) && !isLoading
     }
 
     var body: some View {
@@ -107,7 +107,7 @@ struct LoginView: View {
     }
 
     private func resetPassword() async {
-        guard email.contains("@") else {
+        guard AuthRules.isValidEmail(email) else {
             errorText = "Сначала введите почту, на неё придёт ссылка для нового пароля."
             return
         }
