@@ -48,10 +48,10 @@ protocol AttendanceService {
 }
 
 struct AppServices {
-    var auth: AuthService
-    var schedule: ScheduleService
-    var group: GroupService
-    var attendance: AttendanceService
+    let auth: AuthService
+    let schedule: ScheduleService
+    let group: GroupService
+    let attendance: AttendanceService
 
     static let mock = AppServices(
         auth: MockAuthService(),
