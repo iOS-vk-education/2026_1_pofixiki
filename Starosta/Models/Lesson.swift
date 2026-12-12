@@ -7,13 +7,13 @@ import Foundation
 
 struct Lesson: Identifiable, Hashable {
     let id: String
-    var groupID: String
-    var subject: String
-    var type: LessonType
-    var room: String
-    var teacher: String
-    var start: Date
-    var end: Date
+    let groupID: String
+    let subject: String
+    let type: LessonType
+    let room: String
+    let teacher: String
+    let start: Date
+    let end: Date
 
     func isNow(at date: Date) -> Bool {
         start <= date && date < end
@@ -23,8 +23,8 @@ struct Lesson: Identifiable, Hashable {
 /// Заметка старосты к паре.
 struct Note: Identifiable, Hashable {
     let id: String
-    var lessonID: String
-    var text: String
-    var authorName: String
-    var updatedAt: Date
+    let lessonID: String
+    let text: String
+    let authorName: String
+    let updatedAt: Date
 }

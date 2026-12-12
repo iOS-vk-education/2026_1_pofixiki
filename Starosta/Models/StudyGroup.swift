@@ -9,15 +9,15 @@ import Foundation
 
 struct StudyGroup: Identifiable, Hashable {
     let id: String
-    var name: String
-    var university: String
-    var inviteCode: String    // 6 символов, например «K7R2M9»
-    var headmanID: String     // Student.id старосты
+    let name: String
+    let university: String
+    let inviteCode: String    // 6 символов, например «K7R2M9»
+    let headmanID: String     // Student.id старосты
 }
 
 struct JoinRequest: Identifiable, Hashable {
     let id: String
-    var groupID: String
-    var student: Student
-    var createdAt: Date
+    let groupID: String
+    let student: Student
+    let createdAt: Date
 }
