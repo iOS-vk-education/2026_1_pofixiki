@@ -7,18 +7,18 @@ import Foundation
 
 struct Attendance: Identifiable, Hashable {
     let id: String
-    var lessonID: String
-    var studentID: String
-    var status: AttendanceStatus
-    var markedAt: Date?
+    let lessonID: String
+    let studentID: String
+    let status: AttendanceStatus
+    let markedAt: Date?
 }
 
 /// Жалоба студента на отметку «Не был».
 struct Appeal: Identifiable, Hashable {
     let id: String
-    var lessonID: String
-    var studentID: String
-    var comment: String
-    var createdAt: Date
-    var status: AppealStatus
+    let lessonID: String
+    let studentID: String
+    let comment: String
+    let createdAt: Date
+    let status: AppealStatus
 }
