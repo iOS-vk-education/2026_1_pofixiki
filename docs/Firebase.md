@@ -15,6 +15,10 @@
 students/{uid}        lastName, firstName, middleName?, role, birthday?, groupID?
 groups/{id}           name, university, inviteCode, headmanID, oddWeekStart
 joinRequests/{uid}    groupID, lastName, firstName, middleName?, createdAt
+lessons/{id}          groupID, subject, type, room, teacher, start, end
+notes/{lessonID}      text, authorName, updatedAt
+attendance/{lessonID_studentID}   lessonID, studentID, status, markedAt?
+appeals/{lessonID_studentID}      lessonID, groupID, studentID, comment, createdAt, status
 ```
 
 - id документа студента и id его заявки совпадают с uid в Firebase Auth. Поэтому у студента не больше одной заявки.
@@ -24,6 +28,26 @@ joinRequests/{uid}    groupID, lastName, firstName, middleName?, createdAt
 - `oddWeekStart` — понедельник любой нечётной недели, от него считается чётность.
 - Создание группы — одна пакетная запись: документ группы и у создателя `groupID` и `role = headman`.
 - Принятие заявки — одна пакетная запись: у студента `groupID` и удаление заявки.
+- `type` пары — `LessonType.rawValue`: `lecture`, `seminar`, `lab`.
+- `status` отметки — `AttendanceStatus.rawValue`: `present`, `absent`, `appealed`. Нет документа — студента ещё не отметили.
+- `status` жалобы — `AppealStatus.rawValue`: `pending`, `accepted`, `rejected`.
+- Отправка жалобы — одна пакетная запись: документ жалобы и у отметки `status = appealed`.
+
+## Как завести пары в консоли
+
+Экрана для расписания пока нет, пары добавляются вручную: Firestore → `lessons` → Add document → Auto-ID.
+
+| Поле | Тип | Пример |
+|---|---|---|
+| `groupID` | string | id документа группы из `groups` |
+| `subject` | string | Теория вероятностей |
+| `type` | string | `lecture`, `seminar` или `lab` |
+| `room` | string | 218 Л |
+| `teacher` | string | Смирнова Е. А. |
+| `start` | timestamp | начало пары |
+| `end` | timestamp | конец пары |
+
+Чтобы на показе была «текущая пара», поставь одной паре `start` чуть раньше и `end` чуть позже времени показа. Заметку к паре можно добавить так же: `notes`, id документа — id пары, поля `text` (string), `authorName` (string), `updatedAt` (timestamp).
 
 Чтение и запись — только в `Starosta/Services/Firebase/`. Документ переводится в модель через DTO и маппер (`StudentDTO`, `GroupDTO`, `JoinRequestDTO`).
 
@@ -109,6 +133,64 @@ service cloud.firestore {
 
       allow read: if signedIn();
       allow create: if signedIn() && newGroup();
+      allow update, delete: if false;
+    }
+
+    match /lessons/{lessonID} {
+      allow read: if signedIn();
+      // Пары пока заводятся в консоли, а консоль правила не проверяет.
+      allow write: if false;
+    }
+
+    match /notes/{lessonID} {
+      allow read: if signedIn();
+      // TODO: экран 17 «Заметка к паре».
+      allow write: if false;
+    }
+
+    match /attendance/{recordID} {
+      function lessonGroupID(lessonID) {
+        return get(/databases/$(database)/documents/lessons/$(lessonID)).data.groupID;
+      }
+
+      // Староста ставит отметки на парах своей группы.
+      function markedByHeadman() {
+        let data = incoming();
+        return data.keys().hasOnly(['lessonID', 'studentID', 'status', 'markedAt'])
+          && recordID == data.lessonID + '_' + data.studentID
+          && data.status in ['present', 'absent']
+          && isHeadmanOf(lessonGroupID(data.lessonID));
+      }
+
+      // Студент обжалует свою отметку «Не был» в одной записи с жалобой.
+      function appealedByStudent() {
+        return isOwner(existing().studentID)
+          && changedOnly(['status'])
+          && existing().status == 'absent'
+          && incoming().status == 'appealed'
+          && existsAfter(/databases/$(database)/documents/appeals/$(recordID));
+      }
+
+      allow read: if signedIn();
+      allow create: if signedIn() && markedByHeadman();
+      allow update: if signedIn() && (markedByHeadman() || appealedByStudent());
+      allow delete: if false;
+    }
+
+    match /appeals/{appealID} {
+      function newAppeal() {
+        let data = incoming();
+        return data.keys().hasOnly(['lessonID', 'groupID', 'studentID', 'comment', 'createdAt', 'status'])
+          && data.studentID == request.auth.uid
+          && appealID == data.lessonID + '_' + data.studentID
+          && data.comment is string && data.comment.size() > 0
+          && data.status == 'pending'
+          && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.groupID == data.groupID;
+      }
+
+      allow read: if signedIn();
+      allow create: if signedIn() && newAppeal();
+      // TODO: экраны 18–19, староста принимает или отклоняет жалобу.
       allow update, delete: if false;
     }
 

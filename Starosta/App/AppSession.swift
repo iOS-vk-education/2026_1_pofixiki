@@ -29,9 +29,10 @@ final class AppSession {
         currentStudent.role
     }
 
-    /// В моках «сейчас» зафиксировано на 7 декабря 2026, 11:15, чтобы экраны совпадали с макетами.
-    // TODO: заменить на Date.now при переходе на настоящие данные.
-    var now: Date = MockData.now
+    /// Экраны берут время отсюда, а не из Date.now: так его можно подменить в одном месте.
+    var now: Date {
+        Date.now
+    }
 
     /// Запоминает вошедшего студента и выбирает этап: вкладки, ожидание заявки или выбор группы.
     func enter(as student: Student, services: AppServices) async throws {
