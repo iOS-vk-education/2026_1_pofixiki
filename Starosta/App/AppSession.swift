@@ -26,8 +26,7 @@ final class AppSession {
     }
 
     var role: Role {
-        get { currentStudent.role }
-        set { currentStudent.role = newValue }
+        currentStudent.role
     }
 
     /// В моках «сейчас» зафиксировано на 7 декабря 2026, 11:15, чтобы экраны совпадали с макетами.
