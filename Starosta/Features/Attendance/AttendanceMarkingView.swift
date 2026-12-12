@@ -17,6 +17,7 @@ struct AttendanceMarkingView: View {
     @State private var students: [Student] = []
     @State private var presentIDs: Set<String> = []
     @State private var isSaving = false
+    @State private var errorText: String?
 
     var body: some View {
         List {
@@ -45,6 +46,14 @@ struct AttendanceMarkingView: View {
         }
         .task {
             await load()
+        }
+        .alert("Не удалось сохранить отметки", isPresented: Binding(
+            get: { errorText != nil },
+            set: { isShown in if !isShown { errorText = nil } }
+        )) {
+            Button("ОК") {}
+        } message: {
+            Text(errorText ?? "")
         }
     }
 
@@ -131,8 +140,7 @@ struct AttendanceMarkingView: View {
             try await services.attendance.save(records)
             dismiss()
         } catch {
-            // TODO: показать пользователю ошибку сохранения.
-            print("Не удалось сохранить отметки: \(error)")
+            errorText = error.localizedDescription
         }
         isSaving = false
     }
