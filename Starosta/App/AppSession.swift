@@ -6,9 +6,17 @@
 import Foundation
 import Observation
 
+
 @Observable
 final class AppSession {
-    // TODO: брать из входа, когда он появится. Пока моковый староста Пётр Иванов.
+    enum Stage {
+        case signedOut
+        case needsGroup
+        case waitingForApproval
+        case ready
+    }
+    /// От этапа зависит корневой экран, см. RootView.
+    var stage: Stage = .signedOut
     var currentStudent: Student = MockData.currentStudent
     var group: StudyGroup = MockData.group
     // TODO: решить, как считать чётность недели (спека, раздел 10).

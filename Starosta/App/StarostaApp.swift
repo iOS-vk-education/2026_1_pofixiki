@@ -26,7 +26,7 @@ struct StarostaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            RootView()
                 .environment(session)
                 // TODO: заменить на .firebase, когда появятся реализации сервисов на Firestore.
                 .environment(\.services, .mock)
