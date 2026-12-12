@@ -1,0 +1,47 @@
+//
+//  Services.swift
+//  Starosta
+//
+//  Экраны работают только с этими протоколами и не знают про Firebase.
+//  Реализации на Firestore — в Services/Firebase/, моки — в Services/Mock/.
+//
+
+import SwiftUI
+
+protocol ScheduleService {
+    /// Пары группы с началом в промежутке [from, to).
+    func lessons(groupID: String, from: Date, to: Date) async throws -> [Lesson]
+    func note(lessonID: String) async throws -> Note?
+}
+
+protocol GroupService {
+    func group(id: String) async throws -> StudyGroup
+    /// Студенты группы по алфавиту.
+    func students(groupID: String) async throws -> [Student]
+    func joinRequests(groupID: String) async throws -> [JoinRequest]
+}
+
+protocol AttendanceService {
+    /// Отметки на паре. Если студента ещё не отметили, записи для него нет.
+    func records(lessonID: String) async throws -> [Attendance]
+    func save(_ records: [Attendance]) async throws
+    /// Пропуски студента за семестр.
+    func absenceCount(studentID: String) async throws -> Int
+    func appeals(groupID: String) async throws -> [Appeal]
+}
+
+struct AppServices {
+    let schedule: ScheduleService
+    let group: GroupService
+    let attendance: AttendanceService
+
+    static let mock = AppServices(
+        schedule: MockScheduleService(),
+        group: MockGroupService(),
+        attendance: MockAttendanceService()
+    )
+}
+
+extension EnvironmentValues {
+    @Entry var services: AppServices = .mock
+}
