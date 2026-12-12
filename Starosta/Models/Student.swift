@@ -7,11 +7,11 @@ import Foundation
 
 struct Student: Identifiable, Hashable {
     let id: String
-    var lastName: String
-    var firstName: String
-    var middleName: String?
+    let lastName: String
+    let firstName: String
+    let middleName: String?
     var role: Role
-    var birthday: Date?
+    let birthday: Date?
 
     /// «Иванов Пётр Сергеевич»
     var fullName: String {
