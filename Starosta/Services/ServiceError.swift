@@ -14,6 +14,7 @@ enum ServiceError: LocalizedError {
     case invalidEmail
     case weakPassword
     case profileNotFound
+    case groupNotFound
     case permissionDenied
     case network
     case unknown
@@ -25,6 +26,7 @@ enum ServiceError: LocalizedError {
         case .invalidEmail: "Почта выглядит неправильно."
         case .weakPassword: "Слишком простой пароль."
         case .profileNotFound: "Профиль не найден. Попробуйте зарегистрироваться заново."
+        case .groupNotFound: "Группа не найдена."
         case .permissionDenied: "Нет доступа к данным."
         case .network: "Нет связи с сервером. Проверьте интернет."
         case .unknown: "Что-то пошло не так. Попробуйте ещё раз."
