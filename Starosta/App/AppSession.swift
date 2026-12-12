@@ -21,8 +21,9 @@ final class AppSession {
     var stage: Stage = .launching
     var currentStudent: Student = MockData.currentStudent
     var group: StudyGroup = MockData.group
-    // TODO: решить, как считать чётность недели (спека, раздел 10).
-    var weekParity: WeekParity = MockData.weekParity
+    var weekParity: WeekParity {
+        group.weekParity(at: now)
+    }
 
     var role: Role {
         get { currentStudent.role }

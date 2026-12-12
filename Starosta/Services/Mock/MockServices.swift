@@ -43,17 +43,34 @@ final class MockScheduleService: ScheduleService {
 final class MockGroupService: GroupService {
     private var storedStudents: [Student] = MockData.students
     private var storedRequests: [JoinRequest] = MockData.joinRequests
+    private var storedGroups: [StudyGroup] = [MockData.group]
 
     func group(id: String) async throws -> StudyGroup {
-        MockData.group
+        storedGroups.first { $0.id == id } ?? MockData.group
+    }
+
+    func createGroup(name: String, university: String, oddWeekStart: Date,
+                     headman: Student) async throws -> StudyGroup {
+        let group = StudyGroup(id: UUID().uuidString, name: name, university: university,
+                               inviteCode: StudyGroup.makeInviteCode(), headmanID: headman.id,
+                               oddWeekStart: oddWeekStart)
+        storedGroups.append(group)
+
+        var student = headman
+        student.role = .headman
+        student.groupID = group.id
+        storedStudents.append(student)
+        return group
     }
 
     func students(groupID: String) async throws -> [Student] {
-        storedStudents.sorted { $0.fullName < $1.fullName }
+        storedStudents
+            .filter { $0.groupID == groupID }
+            .sorted { $0.fullName < $1.fullName }
     }
 
     func joinRequests(groupID: String) async throws -> [JoinRequest] {
-        storedRequests
+        storedRequests.filter { $0.groupID == groupID }
     }
 
     func joinRequest(studentID: String) async throws -> JoinRequest? {
@@ -61,7 +78,7 @@ final class MockGroupService: GroupService {
     }
 
     func findGroup(code: String) async throws -> StudyGroup? {
-        code.uppercased() == MockData.group.inviteCode ? MockData.group : nil
+        storedGroups.first { $0.inviteCode == code.uppercased() }
     }
 
     func sendJoinRequest(groupID: String, student: Student, at date: Date) async throws {
@@ -69,7 +86,9 @@ final class MockGroupService: GroupService {
     }
 
     func accept(_ request: JoinRequest) async throws {
-        storedStudents.append(request.student)
+        var student = request.student
+        student.groupID = request.groupID
+        storedStudents.append(student)
         storedRequests.removeAll { $0.id == request.id }
     }
 

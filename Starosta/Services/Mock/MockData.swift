@@ -31,7 +31,8 @@ enum MockData {
         name: "ИУ1-73",
         university: "Технический университет",
         inviteCode: "K7R2M9",
-        headmanID: "s11"
+        headmanID: "s11",
+        oddWeekStart: weekStart
     )
 
     /// Текущий пользователь на экранах расписания и журнала.
