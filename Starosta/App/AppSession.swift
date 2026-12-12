@@ -6,17 +6,17 @@
 import Foundation
 import Observation
 
-enum AppStage {
-    case signedOut
-    case needsGroup
-    case waitingForApproval
-    case ready
-}
 
 @Observable
 final class AppSession {
+    enum Stage {
+        case signedOut
+        case needsGroup
+        case waitingForApproval
+        case ready
+    }
     /// От этапа зависит корневой экран, см. RootView.
-    var stage: AppStage = .signedOut
+    var stage: Stage = .signedOut
     var currentStudent: Student = MockData.currentStudent
     var group: StudyGroup = MockData.group
     // TODO: решить, как считать чётность недели (спека, раздел 10).
