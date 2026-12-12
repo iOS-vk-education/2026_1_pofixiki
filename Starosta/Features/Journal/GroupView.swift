@@ -16,6 +16,7 @@ struct GroupView: View {
     /// Пропуски по id студента.
     @State private var absenceCounts: [String: Int] = [:]
     @State private var searchText = ""
+    @State private var isInviteShown = false
 
     private var filteredStudents: [Student] {
         if searchText.isEmpty {
@@ -58,9 +59,16 @@ struct GroupView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Пригласить", systemImage: "plus") {
-                    // TODO: открыть экран 06 «Приглашение».
+                    isInviteShown = true
                 }
                 .buttonStyle(.glassProminent)
+            }
+        }
+        .sheet(isPresented: $isInviteShown) {
+            NavigationStack {
+                InviteView(group: session.group) {
+                    isInviteShown = false
+                }
             }
         }
         .task {
