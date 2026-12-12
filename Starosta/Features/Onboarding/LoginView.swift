@@ -97,11 +97,10 @@ struct LoginView: View {
     private func signIn() async {
         isLoading = true
         do {
-            session.currentStudent = try await services.auth.signIn(email: email, password: password)
-            // TODO: проверять, состоит ли студент в группе, и отправлять на 02, если нет.
-            session.stage = .ready
+            let student = try await services.auth.signIn(email: email, password: password)
+            try await session.enter(as: student, services: services)
         } catch {
-            errorText = "Проверьте почту и пароль."
+            errorText = error.localizedDescription
         }
         isLoading = false
     }
@@ -115,7 +114,7 @@ struct LoginView: View {
             try await services.auth.resetPassword(email: email)
             isResetSent = true
         } catch {
-            errorText = "Не получилось отправить письмо. Попробуйте ещё раз."
+            errorText = error.localizedDescription
         }
     }
 }

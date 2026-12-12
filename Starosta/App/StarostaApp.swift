@@ -28,8 +28,7 @@ struct StarostaApp: App {
         WindowGroup {
             RootView()
                 .environment(session)
-                // TODO: заменить на .firebase, когда появятся реализации сервисов на Firestore.
-                .environment(\.services, .mock)
+                .environment(\.services, .firebase)
         }
     }
 }
