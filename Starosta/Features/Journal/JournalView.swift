@@ -135,13 +135,19 @@ struct JournalView: View {
             currentLesson = lessons.first { $0.isNow(at: session.now) }
             students = try await services.group.students(groupID: session.group.id)
             requestCount = try await services.group.joinRequests(groupID: session.group.id).count
+
+            // Отметки и жалобы считаем только у студентов из списка, иначе счётчики
+            // не сходятся с группой (например, если отметки пришли из моков).
+            let studentIDs = Set(students.map { $0.id })
             appealCount = try await services.attendance.appeals(groupID: session.group.id)
-                .filter { $0.status == .pending }
+                .filter { $0.status == .pending && studentIDs.contains($0.studentID) }
                 .count
 
             if let currentLesson {
                 let records = try await services.attendance.records(lessonID: currentLesson.id)
-                presentCount = records.filter { $0.status == .present }.count
+                presentCount = records
+                    .filter { $0.status == .present && studentIDs.contains($0.studentID) }
+                    .count
             }
         } catch {
             // TODO: показать пользователю ошибку загрузки.

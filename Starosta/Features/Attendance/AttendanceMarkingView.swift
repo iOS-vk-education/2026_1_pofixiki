@@ -103,7 +103,12 @@ struct AttendanceMarkingView: View {
         do {
             students = try await services.group.students(groupID: session.group.id)
             let records = try await services.attendance.records(lessonID: lesson.id)
-            presentIDs = Set(records.filter { $0.status == .present }.map { $0.studentID })
+            // Считаем только студентов из списка, иначе «Присутствуют» может стать больше,
+            // чем студентов в группе (например, если отметки пришли из моков).
+            let studentIDs = Set(students.map { $0.id })
+            presentIDs = Set(records
+                .filter { $0.status == .present && studentIDs.contains($0.studentID) }
+                .map { $0.studentID })
         } catch {
             // TODO: показать пользователю ошибку загрузки.
             print("Не удалось загрузить студентов: \(error)")
