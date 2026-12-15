@@ -34,6 +34,15 @@ final class MockGroupService: GroupService {
     func joinRequests(groupID: String) async throws -> [JoinRequest] {
         storedRequests
     }
+
+    func accept(_ request: JoinRequest) async throws {
+        storedStudents.append(request.student)
+        storedRequests.removeAll { $0.id == request.id }
+    }
+
+    func decline(_ request: JoinRequest) async throws {
+        storedRequests.removeAll { $0.id == request.id }
+    }
 }
 
 final class MockAttendanceService: AttendanceService {
