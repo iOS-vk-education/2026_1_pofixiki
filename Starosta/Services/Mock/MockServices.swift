@@ -1,0 +1,63 @@
+//
+//  MockServices.swift
+//  Starosta
+//
+//  Данные хранятся в памяти: изменения живут, пока открыто приложение.
+//
+
+import Foundation
+
+final class MockScheduleService: ScheduleService {
+    func lessons(groupID: String, from: Date, to: Date) async throws -> [Lesson] {
+        MockData.lessons
+            .filter { $0.groupID == groupID && $0.start >= from && $0.start < to }
+            .sorted { $0.start < $1.start }
+    }
+
+    func note(lessonID: String) async throws -> Note? {
+        MockData.notes.first { $0.lessonID == lessonID }
+    }
+}
+
+final class MockGroupService: GroupService {
+    private var storedStudents: [Student] = MockData.students
+    private var storedRequests: [JoinRequest] = MockData.joinRequests
+
+    func group(id: String) async throws -> StudyGroup {
+        MockData.group
+    }
+
+    func students(groupID: String) async throws -> [Student] {
+        storedStudents.sorted { $0.fullName < $1.fullName }
+    }
+
+    func joinRequests(groupID: String) async throws -> [JoinRequest] {
+        storedRequests
+    }
+}
+
+final class MockAttendanceService: AttendanceService {
+    private var storedRecords: [Attendance] = MockData.attendance
+    private var storedAppeals: [Appeal] = MockData.appeals
+
+    func records(lessonID: String) async throws -> [Attendance] {
+        storedRecords.filter { $0.lessonID == lessonID }
+    }
+
+    func save(_ records: [Attendance]) async throws {
+        for record in records {
+            storedRecords.removeAll {
+                $0.lessonID == record.lessonID && $0.studentID == record.studentID
+            }
+            storedRecords.append(record)
+        }
+    }
+
+    func absenceCount(studentID: String) async throws -> Int {
+        MockData.absenceCounts[studentID] ?? 0
+    }
+
+    func appeals(groupID: String) async throws -> [Appeal] {
+        storedAppeals
+    }
+}
