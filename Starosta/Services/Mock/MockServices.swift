@@ -7,6 +7,23 @@
 
 import Foundation
 
+final class MockAuthService: AuthService {
+    /// Любой вход — староста Пётр Иванов: он уже в группе, это удобно для демо.
+    func signIn(email: String, password: String) async throws -> Student {
+        MockData.currentStudent
+    }
+
+    func signUp(lastName: String, firstName: String, middleName: String?,
+                email: String, password: String) async throws -> Student {
+        Student(id: UUID().uuidString, lastName: lastName, firstName: firstName,
+                middleName: middleName, role: .student, birthday: nil)
+    }
+
+    func resetPassword(email: String) async throws {}
+
+    func signOut() async throws {}
+}
+
 final class MockScheduleService: ScheduleService {
     func lessons(groupID: String, from: Date, to: Date) async throws -> [Lesson] {
         MockData.lessons
@@ -33,6 +50,14 @@ final class MockGroupService: GroupService {
 
     func joinRequests(groupID: String) async throws -> [JoinRequest] {
         storedRequests
+    }
+
+    func findGroup(code: String) async throws -> StudyGroup? {
+        code.uppercased() == MockData.group.inviteCode ? MockData.group : nil
+    }
+
+    func sendJoinRequest(groupID: String, student: Student, at date: Date) async throws {
+        storedRequests.append(JoinRequest(id: UUID().uuidString, groupID: groupID, student: student, createdAt: date))
     }
 
     func accept(_ request: JoinRequest) async throws {
