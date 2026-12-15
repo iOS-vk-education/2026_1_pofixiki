@@ -20,14 +20,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
 @main
 struct StarostaApp: App {
-    // SwiftUI создаёт AppDelegate и передаёт ему колбэки UIKit (нужно для FirebaseApp.configure()).
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
+    @State private var session = AppSession()
 
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                ContentView()
-            }
+            MainTabView()
+                .environment(session)
+                // TODO: заменить на .firebase, когда появятся реализации сервисов на Firestore.
+                .environment(\.services, .mock)
         }
     }
 }
