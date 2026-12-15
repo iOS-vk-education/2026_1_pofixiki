@@ -28,6 +28,8 @@ protocol AttendanceService {
     /// Пропуски студента за семестр.
     func absenceCount(studentID: String) async throws -> Int
     func appeals(groupID: String) async throws -> [Appeal]
+    /// Создаёт жалобу и меняет статус отметки студента на «Обжалована».
+    func submitAppeal(lessonID: String, studentID: String, comment: String, at date: Date) async throws
 }
 
 struct AppServices {
