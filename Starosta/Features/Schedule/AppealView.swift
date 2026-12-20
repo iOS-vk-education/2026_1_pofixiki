@@ -17,6 +17,7 @@ struct AppealView: View {
 
     @State private var comment = ""
     @State private var isSending = false
+    @State private var errorText: String?
 
     private var trimmedComment: String {
         comment.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -45,6 +46,14 @@ struct AppealView: View {
                 BottomActionButton(title: "Отправить жалобу", isEnabled: !trimmedComment.isEmpty && !isSending) {
                     Task { await send() }
                 }
+            }
+            .alert("Не удалось отправить жалобу", isPresented: Binding(
+                get: { errorText != nil },
+                set: { isShown in if !isShown { errorText = nil } }
+            )) {
+                Button("ОК") {}
+            } message: {
+                Text(errorText ?? "")
             }
         }
     }
@@ -109,6 +118,7 @@ struct AppealView: View {
         do {
             try await services.attendance.submitAppeal(
                 lessonID: lesson.id,
+                groupID: lesson.groupID,
                 studentID: session.currentStudent.id,
                 comment: trimmedComment,
                 at: session.now
@@ -116,8 +126,7 @@ struct AppealView: View {
             onSent()
             dismiss()
         } catch {
-            // TODO: показать пользователю ошибку отправки.
-            print("Не удалось отправить жалобу: \(error)")
+            errorText = error.localizedDescription
         }
         isSending = false
     }

@@ -51,7 +51,8 @@ protocol AttendanceService {
     func absenceCount(studentID: String) async throws -> Int
     func appeals(groupID: String) async throws -> [Appeal]
     /// Создаёт жалобу и меняет статус отметки студента на «Обжалована».
-    func submitAppeal(lessonID: String, studentID: String, comment: String, at date: Date) async throws
+    func submitAppeal(lessonID: String, groupID: String, studentID: String,
+                      comment: String, at date: Date) async throws
 }
 
 struct AppServices {
@@ -67,12 +68,11 @@ struct AppServices {
         attendance: MockAttendanceService()
     )
 
-    // TODO: перевести расписание и посещаемость на Firestore.
     static let firebase = AppServices(
         auth: FirebaseAuthService(),
-        schedule: MockScheduleService(),
+        schedule: FirebaseScheduleService(),
         group: FirebaseGroupService(),
-        attendance: MockAttendanceService()
+        attendance: FirebaseAttendanceService()
     )
 }
 
