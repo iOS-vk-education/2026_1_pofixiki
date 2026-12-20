@@ -67,11 +67,11 @@ struct AppServices {
         attendance: MockAttendanceService()
     )
 
-    // TODO: перевести группу, расписание и посещаемость на Firestore.
+    // TODO: перевести расписание и посещаемость на Firestore.
     static let firebase = AppServices(
         auth: FirebaseAuthService(),
         schedule: MockScheduleService(),
-        group: MockGroupService(),
+        group: FirebaseGroupService(),
         attendance: MockAttendanceService()
     )
 }

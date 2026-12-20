@@ -30,8 +30,9 @@ final class MockAuthService: AuthService {
 
 final class MockScheduleService: ScheduleService {
     func lessons(groupID: String, from: Date, to: Date) async throws -> [Lesson] {
+        // Пары ИУ1-73 показываем любой группе: так у групп из Firestore тоже есть расписание.
         MockData.lessons
-            .filter { $0.groupID == groupID && $0.start >= from && $0.start < to }
+            .filter { $0.start >= from && $0.start < to }
             .sorted { $0.start < $1.start }
     }
 
