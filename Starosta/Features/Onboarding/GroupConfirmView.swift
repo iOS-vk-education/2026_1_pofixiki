@@ -40,7 +40,7 @@ struct GroupConfirmView: View {
                         RowDivider()
                         infoRow("Студентов", value: "\(studentCount)")
                         RowDivider()
-                        infoRow("Неделя", value: session.weekParity == .odd ? "Нечётная" : "Чётная")
+                        infoRow("Неделя", value: group.weekParity(at: session.now) == .odd ? "Нечётная" : "Чётная")
                     }
                     .cardBackground()
 

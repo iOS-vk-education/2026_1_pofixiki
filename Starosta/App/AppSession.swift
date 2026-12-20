@@ -21,8 +21,9 @@ final class AppSession {
     var stage: Stage = .launching
     var currentStudent: Student = MockData.currentStudent
     var group: StudyGroup = MockData.group
-    // TODO: решить, как считать чётность недели (спека, раздел 10).
-    var weekParity: WeekParity = MockData.weekParity
+    var weekParity: WeekParity {
+        group.weekParity(at: now)
+    }
 
     var role: Role {
         get { currentStudent.role }
@@ -45,5 +46,20 @@ final class AppSession {
             stage = .needsGroup
         }
         currentStudent = student
+    }
+
+    /// Создаёт группу, текущий студент становится в ней старостой.
+    func createGroup(name: String, university: String, currentParity: WeekParity,
+                     services: AppServices) async throws -> StudyGroup {
+        let created = try await services.group.createGroup(
+            name: name,
+            university: university,
+            oddWeekStart: StudyGroup.oddWeekStart(currentParity: currentParity, now: now),
+            headman: currentStudent
+        )
+        group = created
+        currentStudent.role = .headman
+        currentStudent.groupID = created.id
+        return created
     }
 }

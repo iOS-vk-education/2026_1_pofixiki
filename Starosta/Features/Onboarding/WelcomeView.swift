@@ -28,8 +28,7 @@ struct WelcomeView: View {
                     }
 
                     NavigationLink {
-                        // TODO: экран 05 «Создание группы».
-                        NotReadyView(title: "Создание группы")
+                        CreateGroupView()
                     } label: {
                         ChoiceCard(systemImage: "plus", title: "Создать группу",
                                    description: "Если вы староста: код и ссылка появятся сразу")

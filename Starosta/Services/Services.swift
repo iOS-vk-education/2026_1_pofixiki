@@ -27,6 +27,9 @@ protocol ScheduleService {
 
 protocol GroupService {
     func group(id: String) async throws -> StudyGroup
+    /// Создаёт группу с новым кодом приглашения. Создатель становится старостой.
+    func createGroup(name: String, university: String, oddWeekStart: Date,
+                     headman: Student) async throws -> StudyGroup
     /// Студенты группы по алфавиту.
     func students(groupID: String) async throws -> [Student]
     func joinRequests(groupID: String) async throws -> [JoinRequest]
