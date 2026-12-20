@@ -46,4 +46,19 @@ final class AppSession {
         }
         currentStudent = student
     }
+
+    /// Создаёт группу, текущий студент становится в ней старостой.
+    func createGroup(name: String, university: String, currentParity: WeekParity,
+                     services: AppServices) async throws -> StudyGroup {
+        let created = try await services.group.createGroup(
+            name: name,
+            university: university,
+            oddWeekStart: StudyGroup.oddWeekStart(currentParity: currentParity, now: now),
+            headman: currentStudent
+        )
+        group = created
+        currentStudent.role = .headman
+        currentStudent.groupID = created.id
+        return created
+    }
 }
