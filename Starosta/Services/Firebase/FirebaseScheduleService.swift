@@ -19,8 +19,6 @@ final class FirebaseScheduleService: ScheduleService {
 
     func lessons(groupID: String, from: Date, to: Date) async throws -> [Lesson] {
         do {
-            // Даты фильтруем здесь, а не в запросе: запрос по группе и диапазону дат
-            // потребовал бы составного индекса в консоли. Пар у группы немного.
             let snapshot = try await lessons.whereField("groupID", isEqualTo: groupID).getDocuments()
             let result = try snapshot.documents.map { document in
                 ScheduleMapper.map(try document.data(as: LessonDTO.self), id: document.documentID)

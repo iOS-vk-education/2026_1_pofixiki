@@ -29,7 +29,6 @@ final class AppSession {
         currentStudent.role
     }
 
-    /// Экраны берут время отсюда, а не из Date.now: так его можно подменить в одном месте.
     var now: Date {
         Date.now
     }

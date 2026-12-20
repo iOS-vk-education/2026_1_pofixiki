@@ -29,6 +29,7 @@ appeals/{lessonID_studentID}      lessonID, groupID, studentID, comment, created
 - Создание группы — одна пакетная запись: документ группы и у создателя `groupID` и `role = headman`.
 - Принятие заявки — одна пакетная запись: у студента `groupID` и удаление заявки.
 - `type` пары — `LessonType.rawValue`: `lecture`, `seminar`, `lab`.
+- Пары читаются запросом только по `groupID`, по датам их фильтрует приложение. Запрос по группе и диапазону дат потребовал бы составного индекса в консоли.
 - `status` отметки — `AttendanceStatus.rawValue`: `present`, `absent`, `appealed`. Нет документа — студента ещё не отметили.
 - `status` жалобы — `AppealStatus.rawValue`: `pending`, `accepted`, `rejected`.
 - Отправка жалобы — одна пакетная запись: документ жалобы и у отметки `status = appealed`.
