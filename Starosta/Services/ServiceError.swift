@@ -24,7 +24,7 @@ enum ServiceError: LocalizedError {
         case .emailTaken: "Эта почта уже зарегистрирована."
         case .invalidEmail: "Почта выглядит неправильно."
         case .weakPassword: "Слишком простой пароль."
-        case .profileNotFound: "Профиль не найден. Попробуйте зарегистрироваться заново."
+        case .profileNotFound: "Регистрация не завершилась. Зарегистрируйтесь ещё раз."
         case .permissionDenied: "Нет доступа к данным."
         case .network: "Нет связи с сервером. Проверьте интернет."
         case .unknown: "Что-то пошло не так. Попробуйте ещё раз."
