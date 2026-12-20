@@ -9,6 +9,8 @@
 import SwiftUI
 
 protocol AuthService {
+    /// Студент, который уже вошёл раньше. nil — нужно войти заново.
+    func currentStudent() async throws -> Student?
     func signIn(email: String, password: String) async throws -> Student
     /// Новый студент ещё не состоит в группе.
     func signUp(lastName: String, firstName: String, middleName: String?,
@@ -28,6 +30,8 @@ protocol GroupService {
     /// Студенты группы по алфавиту.
     func students(groupID: String) async throws -> [Student]
     func joinRequests(groupID: String) async throws -> [JoinRequest]
+    /// Заявка студента, которая ждёт старосту. nil — заявки нет.
+    func joinRequest(studentID: String) async throws -> JoinRequest?
     /// nil — группы с таким кодом нет.
     func findGroup(code: String) async throws -> StudyGroup?
     func sendJoinRequest(groupID: String, student: Student, at date: Date) async throws
@@ -55,6 +59,14 @@ struct AppServices {
 
     static let mock = AppServices(
         auth: MockAuthService(),
+        schedule: MockScheduleService(),
+        group: MockGroupService(),
+        attendance: MockAttendanceService()
+    )
+
+    // TODO: перевести группу, расписание и посещаемость на Firestore.
+    static let firebase = AppServices(
+        auth: FirebaseAuthService(),
         schedule: MockScheduleService(),
         group: MockGroupService(),
         attendance: MockAttendanceService()

@@ -91,7 +91,7 @@ struct RegisterView: View {
             )
             session.stage = .needsGroup
         } catch {
-            errorText = "Возможно, эта почта уже занята."
+            errorText = error.localizedDescription
         }
         isLoading = false
     }
