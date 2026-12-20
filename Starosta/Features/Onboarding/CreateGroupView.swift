@@ -93,16 +93,12 @@ struct CreateGroupView: View {
     private func create() async {
         isCreating = true
         do {
-            let group = try await services.group.createGroup(
+            createdGroup = try await session.createGroup(
                 name: trimmedName,
                 university: trimmedUniversity,
-                oddWeekStart: StudyGroup.oddWeekStart(currentParity: parity, now: session.now),
-                headman: session.currentStudent
+                currentParity: parity,
+                services: services
             )
-            session.group = group
-            session.currentStudent.role = .headman
-            session.currentStudent.groupID = group.id
-            createdGroup = group
         } catch {
             errorText = error.localizedDescription
         }

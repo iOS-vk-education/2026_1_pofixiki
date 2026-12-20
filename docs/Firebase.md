@@ -113,7 +113,14 @@ service cloud.firestore {
           && isHeadmanOf(incoming().groupID);
       }
 
-      allow read: if signedIn();
+      function myGroupID() {
+        return get(/databases/$(database)/documents/students/$(request.auth.uid)).data.get('groupID', null);
+      }
+
+      // Свой профиль и профили одногруппников. Студента без группы видит только он сам.
+      allow read: if isOwner(uid)
+        || (signedIn() && resource.data.get('groupID', null) != null
+            && resource.data.groupID == myGroupID());
       // При регистрации студент создаёт только свой профиль: роль «студент», без группы.
       allow create: if isOwner(uid) && newStudent();
       // TODO: права заместителя, передача роли старосты, выход из группы.

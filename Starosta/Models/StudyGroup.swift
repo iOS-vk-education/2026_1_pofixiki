@@ -16,8 +16,14 @@ struct StudyGroup: Identifiable, Hashable {
     /// Понедельник любой нечётной недели: от него считается чётность.
     let oddWeekStart: Date
 
+    /// Считаем, сколько недель между понедельниками, а не между самими датами:
+    /// иначе среда перед `oddWeekStart` дала бы 0 недель и попала бы в нечётную.
+    /// Дни делим на 7 с округлением, чтобы разница в часовых поясах не сдвигала неделю.
     func weekParity(at date: Date) -> WeekParity {
-        let weeks = Calendar.current.dateComponents([.weekOfYear], from: oddWeekStart, to: date).weekOfYear ?? 0
+        let calendar = Calendar(identifier: .iso8601)
+        let monday = calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? date
+        let days = calendar.dateComponents([.day], from: oddWeekStart, to: monday).day ?? 0
+        let weeks = Int((Double(days) / 7).rounded())
         return weeks.isMultiple(of: 2) ? .odd : .even
     }
 

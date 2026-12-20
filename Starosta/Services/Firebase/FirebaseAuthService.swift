@@ -19,7 +19,7 @@ final class FirebaseAuthService: AuthService {
             return nil
         }
         do {
-            return try await loadStudent(id: user.uid)
+            return try await loadStudent(of: user)
         } catch {
             throw ServiceError(firebase: error)
         }
@@ -28,7 +28,7 @@ final class FirebaseAuthService: AuthService {
     func signIn(email: String, password: String) async throws -> Student {
         do {
             let result = try await Auth.auth().signIn(withEmail: trimmed(email), password: password)
-            return try await loadStudent(id: result.user.uid)
+            return try await loadStudent(of: result.user)
         } catch {
             throw ServiceError(firebase: error)
         }
@@ -44,9 +44,10 @@ final class FirebaseAuthService: AuthService {
                 let data = try Firestore.Encoder().encode(StudentMapper.dto(from: student))
                 try await students.document(student.id).setData(data)
             } catch {
-                // Без профиля в Firestore войти не получится, поэтому удаляем
-                // аккаунт, чтобы почта не осталась занятой.
+                // Удаляем аккаунт, чтобы почта не осталась занятой. Если удалить
+                // не получится, аккаунт удалится при следующем входе, см. loadStudent.
                 try? await result.user.delete()
+                try? Auth.auth().signOut()
                 throw error
             }
             return student
@@ -72,13 +73,17 @@ final class FirebaseAuthService: AuthService {
         }
     }
 
-    private func loadStudent(id: String) async throws -> Student {
-        let snapshot = try await students.document(id).getDocument()
+    /// Аккаунт без профиля остаётся, если регистрация прервалась после создания
+    /// аккаунта. Такой аккаунт удаляем, чтобы почту можно было зарегистрировать снова.
+    private func loadStudent(of user: User) async throws -> Student {
+        let snapshot = try await students.document(user.uid).getDocument()
         guard snapshot.exists else {
+            try? await user.delete()
+            try? Auth.auth().signOut()
             throw ServiceError.profileNotFound
         }
         let dto = try snapshot.data(as: StudentDTO.self)
-        return StudentMapper.map(dto, id: id)
+        return StudentMapper.map(dto, id: user.uid)
     }
 
     private func trimmed(_ email: String) -> String {
