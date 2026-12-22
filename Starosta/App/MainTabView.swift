@@ -29,8 +29,7 @@ struct MainTabView: View {
 
             Tab("Профиль", systemImage: "person.crop.circle.fill") {
                 NavigationStack {
-                    // TODO: экран 10 «Профиль».
-                    NotReadyView(title: "Профиль")
+                    ProfileView()
                 }
             }
         }
