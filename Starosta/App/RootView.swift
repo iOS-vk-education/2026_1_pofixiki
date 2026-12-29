@@ -9,10 +9,23 @@ struct RootView: View {
     @Environment(\.services) private var services
     @Environment(AppSession.self) private var session
 
+    @State private var restoreError: String?
+
     var body: some View {
         content
             .task {
                 await restoreSession()
+            }
+            .alert("Не удалось восстановить вход", isPresented: Binding(
+                get: { restoreError != nil },
+                set: { if !$0 { restoreError = nil } }
+            )) {
+                Button("Повторить") {
+                    Task { await restoreSession() }
+                }
+                Button("Ко входу") { session.stage = .signedOut }
+            } message: {
+                Text(restoreError ?? "")
             }
     }
 
@@ -47,8 +60,7 @@ struct RootView: View {
                 session.stage = .signedOut
             }
         } catch {
-            print("Не удалось восстановить вход: \(error)")
-            session.stage = .signedOut
+            restoreError = error.localizedDescription
         }
     }
 }

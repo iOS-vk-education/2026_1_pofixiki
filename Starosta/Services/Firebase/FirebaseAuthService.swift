@@ -44,8 +44,7 @@ final class FirebaseAuthService: AuthService {
                 let data = try Firestore.Encoder().encode(StudentMapper.dto(from: student))
                 try await students.document(student.id).setData(data)
             } catch {
-                // Удаляем аккаунт, чтобы почта не осталась занятой. Если удалить
-                // не получится, аккаунт удалится при следующем входе, см. loadStudent.
+                // Откат возможен только для аккаунта, созданного этим вызовом регистрации.
                 try? await result.user.delete()
                 try? Auth.auth().signOut()
                 throw error
@@ -73,12 +72,9 @@ final class FirebaseAuthService: AuthService {
         }
     }
 
-    /// Аккаунт без профиля остаётся, если регистрация прервалась после создания
-    /// аккаунта. Такой аккаунт удаляем, чтобы почту можно было зарегистрировать снова.
     private func loadStudent(of user: User) async throws -> Student {
         let snapshot = try await students.document(user.uid).getDocument()
         guard snapshot.exists else {
-            try? await user.delete()
             try? Auth.auth().signOut()
             throw ServiceError.profileNotFound
         }
