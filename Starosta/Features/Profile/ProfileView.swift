@@ -8,12 +8,9 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @Environment(\.services) private var services
     @Environment(AppSession.self) private var session
 
     var body: some View {
-        @Bindable var session = session
-
         List {
             Section {
                 HStack {
@@ -22,26 +19,12 @@ struct ProfileView: View {
                 }
             }
 
-            // TODO: убрать переключатель роли, когда роль будет приходить из базы.
             Section {
-                Picker("Роль", selection: $session.role) {
-                    ForEach(Role.allCases, id: \.self) { role in
-                        Text(role.title)
-                    }
-                }
-            } header: {
-                Text("Для демо")
-            } footer: {
-                Text("У студента нет вкладки «Журнал».")
+                LabeledContent("Роль", value: session.role.title)
             }
 
             Section {
-                Button("Выйти") {
-                    Task {
-                        try? await services.auth.signOut()
-                        session.stage = .signedOut
-                    }
-                }
+                SignOutButton()
             }
         }
         .listStyle(.insetGrouped)
