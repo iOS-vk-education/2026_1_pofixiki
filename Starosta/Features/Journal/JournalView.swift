@@ -44,6 +44,7 @@ struct JournalView: View {
                 AttendanceMarkingView(lesson: currentLesson)
             }
         }
+        .refreshable { await load() }
         .task {
             await load()
         }
@@ -90,8 +91,7 @@ struct JournalView: View {
             }
 
             NavigationLink {
-                // TODO: экран 18 «Жалобы».
-                NotReadyView(title: "Жалобы")
+                AppealsView(onChange: load)
             } label: {
                 LabeledContent("Жалобы") {
                     if appealCount > 0 {
