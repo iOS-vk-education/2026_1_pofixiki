@@ -16,6 +16,8 @@ struct AttendanceMarkingView: View {
 
     @State private var students: [Student] = []
     @State private var presentIDs: Set<String> = []
+    @State private var appealedIDs: Set<String> = []
+    @State private var loadError: String?
     @State private var isSaving = false
     @State private var errorText: String?
 
@@ -28,11 +30,16 @@ struct AttendanceMarkingView: View {
             Section {
                 ForEach(students) { student in
                     AttendanceMarkRow(student: student, isPresent: isPresentBinding(for: student))
+                        .disabled(appealedIDs.contains(student.id))
+                    if appealedIDs.contains(student.id) {
+                        Text("Отметка обжалована").font(.footnote)
+                    }
                 }
             } header: {
                 header
             }
         }
+        .disabled(isSaving)
         .listStyle(.insetGrouped)
         .navigationTitle("Отметка")
         .navigationBarTitleDisplayMode(.inline)
@@ -46,6 +53,15 @@ struct AttendanceMarkingView: View {
         }
         .task {
             await load()
+        }
+        .alert("Не удалось загрузить отметки", isPresented: Binding(
+            get: { loadError != nil },
+            set: { if !$0 { loadError = nil } }
+        )) {
+            Button("Повторить") { Task { await load() } }
+            Button("Закрыть", role: .cancel) { dismiss() }
+        } message: {
+            Text(loadError ?? "")
         }
         .alert("Не удалось сохранить отметки", isPresented: Binding(
             get: { errorText != nil },
@@ -84,7 +100,7 @@ struct AttendanceMarkingView: View {
             }
             Spacer()
             Button("Отметить всех") {
-                presentIDs = Set(students.map { $0.id })
+                presentIDs = Set(students.map { $0.id }).subtracting(appealedIDs)
             }
             .font(.headline)
         }
@@ -110,23 +126,29 @@ struct AttendanceMarkingView: View {
 
     private func load() async {
         do {
-            students = try await services.group.students(groupID: session.group.id)
+            let loadedStudents = try await services.group.students(groupID: session.group.id)
             let records = try await services.attendance.records(lessonID: lesson.id)
             // Считаем только студентов из списка, иначе «Присутствуют» может стать больше,
             // чем студентов в группе (например, если отметки пришли из моков).
+            students = loadedStudents
+            appealedIDs = Set(records.filter { $0.status == .appealed }.map { $0.studentID })
             let studentIDs = Set(students.map { $0.id })
             presentIDs = Set(records
                 .filter { $0.status == .present && studentIDs.contains($0.studentID) }
                 .map { $0.studentID })
         } catch {
-            // TODO: показать пользователю ошибку загрузки.
-            print("Не удалось загрузить студентов: \(error)")
+            students = []
+            loadError = error.localizedDescription
         }
     }
 
     private func save() async {
+        guard !students.isEmpty, !isSaving else { return }
         isSaving = true
-        let records = students.map { student in
+        // Повторное сохранение списка не должно превращать жалобу в пропуск.
+        let records = students.filter {
+            !appealedIDs.contains($0.id)
+        }.map { student in
             Attendance(
                 id: "\(lesson.id)-\(student.id)",
                 lessonID: lesson.id,
@@ -137,7 +159,7 @@ struct AttendanceMarkingView: View {
         }
 
         do {
-            try await services.attendance.save(records)
+            if !records.isEmpty { try await services.attendance.save(records) }
             dismiss()
         } catch {
             errorText = error.localizedDescription
