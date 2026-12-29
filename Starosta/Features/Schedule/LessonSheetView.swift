@@ -21,6 +21,9 @@ struct LessonSheetView: View {
     @State private var markedAt: Date?
     /// Копия `status`, которая меняется после отправки жалобы.
     @State private var shownStatus: AttendanceStatus?
+    @State private var decision: AppealStatus?
+    @State private var reason: String?
+    @State private var checkedAppeal = false
     @State private var isAppealing = false
 
     var body: some View {
@@ -138,7 +141,12 @@ struct LessonSheetView: View {
                 }
 
                 // Обжаловать можно только «Не был» (спека, раздел 10).
-                if status == .absent {
+                if decision == .rejected {
+                    Text("Жалоба отклонена").foregroundStyle(.secondary)
+                    if let reason { Text(reason) }
+                } else if decision == .accepted {
+                    Text("Жалоба принята").foregroundStyle(.secondary)
+                } else if status == .absent && checkedAppeal && decision == nil {
                     Button {
                         isAppealing = true
                     } label: {
@@ -172,7 +180,21 @@ struct LessonSheetView: View {
         do {
             note = try await services.schedule.note(lessonID: lesson.id)
             let records = try await services.attendance.records(lessonID: lesson.id)
-            markedAt = records.first { $0.studentID == session.currentStudent.id }?.markedAt
+            let studentID = session.currentStudent.id
+            if let record = records.first(where: { $0.studentID == studentID }) {
+                markedAt = record.markedAt
+                if shownStatus != record.status {
+                    shownStatus = record.status
+                    onStatusChanged(record.status)
+                }
+                if record.status == .absent || record.status == .present {
+                    let appeals = try await services.attendance.appeals(groupID: lesson.groupID)
+                    let appeal = appeals.first { $0.lessonID == lesson.id && $0.studentID == studentID }
+                    decision = appeal?.status
+                    reason = appeal?.rejectionReason
+                    checkedAppeal = true
+                }
+            }
         } catch {
             // TODO: показать пользователю ошибку загрузки.
             print("Не удалось загрузить пару: \(error)")
