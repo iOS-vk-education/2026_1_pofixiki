@@ -12,8 +12,6 @@ struct ProfileView: View {
     @Environment(AppSession.self) private var session
 
     var body: some View {
-        @Bindable var session = session
-
         List {
             Section {
                 HStack {
@@ -22,17 +20,8 @@ struct ProfileView: View {
                 }
             }
 
-            // TODO: убрать переключатель роли, когда роль будет приходить из базы.
             Section {
-                Picker("Роль", selection: $session.role) {
-                    ForEach(Role.allCases, id: \.self) { role in
-                        Text(role.title)
-                    }
-                }
-            } header: {
-                Text("Для демо")
-            } footer: {
-                Text("У студента нет вкладки «Журнал».")
+                LabeledContent("Роль", value: session.role.title)
             }
 
             Section {
