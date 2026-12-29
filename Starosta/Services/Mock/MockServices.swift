@@ -8,6 +8,10 @@
 import Foundation
 
 final class MockAuthService: AuthService {
+    func currentStudent() async throws -> Student? {
+        nil
+    }
+
     /// Любой вход — староста Пётр Иванов: он уже в группе, это удобно для демо.
     func signIn(email: String, password: String) async throws -> Student {
         MockData.currentStudent
@@ -50,6 +54,10 @@ final class MockGroupService: GroupService {
 
     func joinRequests(groupID: String) async throws -> [JoinRequest] {
         storedRequests
+    }
+
+    func joinRequest(studentID: String) async throws -> JoinRequest? {
+        storedRequests.first { $0.student.id == studentID }
     }
 
     func findGroup(code: String) async throws -> StudyGroup? {

@@ -45,7 +45,7 @@ enum MockData {
         student("s03", "Борисов", "Илья", "Андреевич"),
         student("s04", "Васильева", "Екатерина", "Павловна"),
         Student(id: "s05", lastName: "Волкова", firstName: "Дарья", middleName: "Сергеевна",
-                role: .student, birthday: date(day: 7, hour: 0, minute: 0)),
+                role: .student, birthday: date(day: 7, hour: 0, minute: 0), groupID: group.id),
         student("s06", "Гончаров", "Артём", "Ильич"),
         student("s07", "Давыдова", "Полина", "Романовна"),
         student("s08", "Егоров", "Никита", "Алексеевич"),
@@ -70,17 +70,18 @@ enum MockData {
     ]
 
     private static func student(_ id: String, _ lastName: String, _ firstName: String,
-                                _ middleName: String?, role: Role = .student) -> Student {
+                                _ middleName: String?, role: Role = .student,
+                                groupID: String? = group.id) -> Student {
         Student(id: id, lastName: lastName, firstName: firstName, middleName: middleName,
-                role: role, birthday: nil)
+                role: role, birthday: nil, groupID: groupID)
     }
 
     static let joinRequests: [JoinRequest] = [
         JoinRequest(id: "jr1", groupID: group.id,
-                    student: student("n1", "Кравцов", "Даниил", nil),
+                    student: student("n1", "Кравцов", "Даниил", nil, groupID: nil),
                     createdAt: date(day: 7, hour: 9, minute: 40)),
         JoinRequest(id: "jr2", groupID: group.id,
-                    student: student("n2", "Лаптева", "Ника", nil),
+                    student: student("n2", "Лаптева", "Ника", nil, groupID: nil),
                     createdAt: date(day: 6, hour: 21, minute: 15)),
     ]
 
