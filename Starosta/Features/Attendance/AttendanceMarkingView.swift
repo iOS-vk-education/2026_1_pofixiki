@@ -17,6 +17,7 @@ struct AttendanceMarkingView: View {
     @State private var students: [Student] = []
     @State private var presentIDs: Set<String> = []
     @State private var isSaving = false
+    @State private var errorText: String?
 
     var body: some View {
         List {
@@ -45,6 +46,14 @@ struct AttendanceMarkingView: View {
         }
         .task {
             await load()
+        }
+        .alert("Не удалось сохранить отметки", isPresented: Binding(
+            get: { errorText != nil },
+            set: { isShown in if !isShown { errorText = nil } }
+        )) {
+            Button("ОК") {}
+        } message: {
+            Text(errorText ?? "")
         }
     }
 
@@ -103,7 +112,12 @@ struct AttendanceMarkingView: View {
         do {
             students = try await services.group.students(groupID: session.group.id)
             let records = try await services.attendance.records(lessonID: lesson.id)
-            presentIDs = Set(records.filter { $0.status == .present }.map { $0.studentID })
+            // Считаем только студентов из списка, иначе «Присутствуют» может стать больше,
+            // чем студентов в группе (например, если отметки пришли из моков).
+            let studentIDs = Set(students.map { $0.id })
+            presentIDs = Set(records
+                .filter { $0.status == .present && studentIDs.contains($0.studentID) }
+                .map { $0.studentID })
         } catch {
             // TODO: показать пользователю ошибку загрузки.
             print("Не удалось загрузить студентов: \(error)")
@@ -126,8 +140,7 @@ struct AttendanceMarkingView: View {
             try await services.attendance.save(records)
             dismiss()
         } catch {
-            // TODO: показать пользователю ошибку сохранения.
-            print("Не удалось сохранить отметки: \(error)")
+            errorText = error.localizedDescription
         }
         isSaving = false
     }
