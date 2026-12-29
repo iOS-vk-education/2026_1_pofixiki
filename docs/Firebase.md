@@ -18,7 +18,7 @@ joinRequests/{uid}    groupID, lastName, firstName, middleName?, createdAt
 lessons/{id}          groupID, subject, type, room, teacher, start, end
 notes/{lessonID}      text, authorName, updatedAt
 attendance/{lessonID_studentID}   lessonID, studentID, status, markedAt?
-appeals/{lessonID_studentID}      lessonID, groupID, studentID, comment, createdAt, status
+appeals/{lessonID_studentID}      lessonID, groupID, studentID, comment, createdAt, status, rejectionReason?
 ```
 
 - id документа студента и id его заявки совпадают с uid в Firebase Auth. Поэтому у студента не больше одной заявки.
@@ -198,8 +198,24 @@ service cloud.firestore {
 
       allow read: if signedIn();
       allow create: if signedIn() && newAppeal();
-      // TODO: экраны 18–19, староста принимает или отклоняет жалобу.
-      allow update, delete: if false;
+      function resolvedByHeadman() {
+        let data = existing();
+        let mark = /databases/$(database)/documents/attendance/$(appealID);
+        let lesson = get(/databases/$(database)/documents/lessons/$(data.lessonID)).data;
+        return data.status == 'pending' && changedOnly(['status', 'rejectionReason'])
+          && (!('rejectionReason' in incoming()) || (incoming().status == 'rejected'
+            && incoming().rejectionReason is string && incoming().rejectionReason.size() > 0
+            && incoming().rejectionReason.size() <= 500))
+          && data.groupID == lesson.groupID && isHeadmanOf(data.groupID)
+          && appealID == data.lessonID + '_' + data.studentID
+          && get(mark).data.status == 'appealed'
+          && getAfter(mark).data.lessonID == data.lessonID
+          && getAfter(mark).data.studentID == data.studentID
+          && ((incoming().status == 'accepted' && getAfter(mark).data.status == 'present')
+            || (incoming().status == 'rejected' && getAfter(mark).data.status == 'absent'));
+      }
+      allow update: if signedIn() && resolvedByHeadman();
+      allow delete: if false;
     }
 
     match /joinRequests/{uid} {

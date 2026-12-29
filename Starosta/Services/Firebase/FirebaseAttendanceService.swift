@@ -71,6 +71,22 @@ final class FirebaseAttendanceService: AttendanceService {
         }
     }
 
+    func resolve(_ appeal: Appeal, accepted: Bool, reason: String?) async throws {
+        do {
+            let batch = database.batch()
+            let decision: AppealStatus = accepted ? .accepted : .rejected
+            let mark: AttendanceStatus = accepted ? .present : .absent
+            var fields = ["status": decision.rawValue]
+            if !accepted, let reason { fields["rejectionReason"] = reason }
+            batch.updateData(fields, forDocument: appeals.document(appeal.id))
+            batch.updateData(["status": mark.rawValue, "markedAt": FieldValue.serverTimestamp()],
+                             forDocument: attendance.document(appeal.id))
+            try await batch.commit()
+        } catch {
+            throw ServiceError(firebase: error)
+        }
+    }
+
     func submitAppeal(lessonID: String, groupID: String, studentID: String,
                       comment: String, at date: Date) async throws {
         do {

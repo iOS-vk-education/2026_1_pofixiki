@@ -49,6 +49,7 @@ protocol AttendanceService {
     func save(_ records: [Attendance]) async throws
     /// Пропуски студента за семестр.
     func absenceCount(studentID: String) async throws -> Int
+    func resolve(_ appeal: Appeal, accepted: Bool, reason: String?) async throws
     func appeals(groupID: String) async throws -> [Appeal]
     /// Создаёт жалобу и меняет статус отметки студента на «Обжалована».
     func submitAppeal(lessonID: String, groupID: String, studentID: String,

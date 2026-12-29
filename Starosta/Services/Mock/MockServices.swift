@@ -122,6 +122,19 @@ final class MockAttendanceService: AttendanceService {
         storedAppeals
     }
 
+    func resolve(_ appeal: Appeal, accepted: Bool, reason: String?) async throws {
+        guard let i = storedAppeals.firstIndex(where: { $0.id == appeal.id && $0.status == .pending }),
+              let j = storedRecords.firstIndex(where: {
+                  $0.lessonID == appeal.lessonID && $0.studentID == appeal.studentID
+              }) else { throw ServiceError.unknown }
+        storedAppeals[i] = Appeal(id: appeal.id, lessonID: appeal.lessonID, studentID: appeal.studentID,
+                                  comment: appeal.comment, createdAt: appeal.createdAt,
+                                  status: accepted ? .accepted : .rejected, rejectionReason: reason)
+        storedRecords[j] = Attendance(id: storedRecords[j].id, lessonID: appeal.lessonID,
+                                      studentID: appeal.studentID, status: accepted ? .present : .absent,
+                                      markedAt: MockData.now)
+    }
+
     func submitAppeal(lessonID: String, groupID: String, studentID: String,
                       comment: String, at date: Date) async throws {
         let appeal = Appeal(id: UUID().uuidString, lessonID: lessonID, studentID: studentID,

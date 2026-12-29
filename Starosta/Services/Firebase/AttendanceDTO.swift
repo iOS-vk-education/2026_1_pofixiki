@@ -21,6 +21,7 @@ struct AppealDTO: Codable {
     let studentID: String
     let comment: String
     let createdAt: Date
+    var rejectionReason: String? = nil
     let status: String
 }
 
@@ -55,7 +56,7 @@ enum AttendanceMapper {
             studentID: dto.studentID,
             comment: dto.comment,
             createdAt: dto.createdAt,
-            status: AppealStatus(rawValue: dto.status) ?? .pending
+            status: AppealStatus(rawValue: dto.status) ?? .pending, rejectionReason: dto.rejectionReason
         )
     }
 }

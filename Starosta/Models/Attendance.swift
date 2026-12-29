@@ -21,4 +21,5 @@ struct Appeal: Identifiable, Hashable {
     let comment: String
     let createdAt: Date
     let status: AppealStatus
+    var rejectionReason: String? = nil
 }
