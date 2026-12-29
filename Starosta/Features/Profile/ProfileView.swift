@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @Environment(\.services) private var services
     @Environment(AppSession.self) private var session
 
     var body: some View {
@@ -25,12 +24,7 @@ struct ProfileView: View {
             }
 
             Section {
-                Button("Выйти") {
-                    Task {
-                        try? await services.auth.signOut()
-                        session.stage = .signedOut
-                    }
-                }
+                SignOutButton()
             }
         }
         .listStyle(.insetGrouped)

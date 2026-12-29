@@ -26,12 +26,7 @@ struct WaitingForApprovalView: View {
             .buttonBorderShape(.capsule)
             .disabled(isChecking)
 
-            Button("Выйти") {
-                Task {
-                    try? await services.auth.signOut()
-                    session.stage = .signedOut
-                }
-            }
+            SignOutButton()
         }
         .background(Color(.systemGroupedBackground))
     }
